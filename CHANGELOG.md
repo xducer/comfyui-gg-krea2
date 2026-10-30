@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.3.2)
+
+- README: the Identity Edit V1.2 LoRA is named next to the V2 LoRAs where both work, including its license.
+
 ## 0.3.1 (2026-10-30)
 
 - New `image_use` and `image_b_use` (default **grounding + pixels**, as before): use an image for its grounding only (objects, outfits, scenes by meaning, layout free, faster) or its pixels only (e.g. a face). See Grounding and pixels in the README.

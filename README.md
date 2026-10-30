@@ -134,7 +134,7 @@ An `aligned` face photo whose pixels are used brings its framing and background 
 
 ## Recipes
 
-**Put the person from one photo into a scene** (Identity Edit V2)
+**Put the person from one photo into a scene** (Identity Edit V2 or V1.2)
 1. `image` = the scene; `image_b` = the person. Leave the positions at their defaults (scene aligned, person beside).
 2. Prompt: *The man from the second image sitting on the chair in the first image.*
 
@@ -154,7 +154,7 @@ The LoRA restages a person; it is not a pixel-exact face swap. The hair stays fr
 
 The scene is restaged freely. To keep the scene photo's layout instead, put the scene alone in `image` and stitch the (cropped) outfit and face photos into `image_b`, both with default settings. With the Identity Edit V1.2 LoRA the face from a pixels-only image is weaker; **grounding + pixels** for the face helps the likeness but also brings that photo's clothes. The stitched version is more reliable with V1.2: with the V2 LoRAs the two stitched photos sometimes come out side by side. At CFG 1 the outfit photo's pose can win over the prompt; Krea 2 Raw at CFG ~3 with `negative` on **grounded** follows the prompt more closely.
 
-**Edit one picture** (General Edit V2)
+**Edit one picture** (General Edit V2 or Identity Edit V1.2)
 Connect only `image` and describe the edit (*change his shirt to a black suit*). At the default boost the face, pose and background usually stay as they are.
 
 **Remove something** (General Edit V2)
@@ -197,4 +197,4 @@ GPL-3.0, see [LICENSE](LICENSE). Versions up to 0.2.1 were Apache-2.0.
 
 `engine.py` is derived from [comfyui-krea2edit](https://github.com/lbouaraba/comfyui-krea2edit) by lbouaraba (commit 13ef60f, Apache-2.0, see [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)), whose edit forward is adapted from ComfyUI's Krea 2 model (GPL-3.0). The Rebalance weights are from [Rebalance-Pack](https://github.com/nova452/Rebalance-Pack) by nova452 (Apache-2.0).
 
-This pack contains no model weights. The Identity Edit V2 and General Edit V2 LoRAs are free for personal and non-commercial use; commercial use, including selling their outputs, needs a license from their author ([details](https://huggingface.co/conradlocke/krea2-identity-edit)). Krea 2 itself, and the earlier edit LoRAs, are under the Krea 2 Community License.
+This pack contains no model weights. It works with the Identity Edit V1.2 LoRA as well as the V2 LoRAs. The Identity Edit V2 and General Edit V2 LoRAs are free for personal and non-commercial use; commercial use, including selling their outputs, needs a license from their author ([details](https://huggingface.co/conradlocke/krea2-identity-edit)). Krea 2 itself, and the earlier edit LoRAs including Identity Edit V1.2, are under the Krea 2 Community License.
