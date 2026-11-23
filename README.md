@@ -30,11 +30,32 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/xducer/comfyui-gg-krea2.git
 ```
 
-Restart ComfyUI. The node is under **krea2 → gg** as **Krea2 Edit Prep (gg)**.
+Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Edit Prep (gg)** and **Krea2 Edit Prep V2 (gg)**.
 
 ## Quick reference
 
 The node has a built-in quick reference: select it and click the info button in the toolbar above it, or open it from the node library. It covers six common setups (which image goes where, which settings), one line per control, and what the V1.2 and V2 edit LoRAs do differently. This README has the details and examples.
+
+## Krea2 Edit Prep V2
+
+A second node for scenes built from several images. Each image has a role, and a row on the node:
+
+| Row | Use it for | What happens |
+| --- | --- | --- |
+| `scene` | the place | its layout is kept; **crop to fill** crops it to the picture's shape |
+| `identity` | the person to keep | the likeness is kept, the pose is free |
+| `reference_1` to `reference_4` | outfits, objects, animals | described to the model; their layout is free |
+
+Every image is optional. It outputs `model`, `positive` and `negative` like Krea2 Edit Prep, plus the masks it used. The negative is an empty prompt on the same images, so it works at any CFG, including Krea 2 Raw at CFG 3 to 4.
+
+- **Keep field**: type what to keep from an image, such as `dog`, `bottle` or `jacket, jeans, boots`, and the rest of that image is hidden, so a dog photo doesn't bring its forest along. For the identity, `head` picks the portrait on a character sheet; the node keeps the head and shoulders around it. A mask wired to the row's mask input does the same and wins over the text.
+- **Outfits worn by someone else**: keep only the clothes. A reference that shows another person's head replaces the identity.
+- **Strength**: drag left or right, or double-click to type. For `scene` and `identity`, above 1 copies the image more closely and 0 describes it without showing it. For a reference, below 1 follows it more loosely and 0 leaves it out; above about 2 nothing more changes.
+- **Mask outputs**: the green output on a row is the mask used for that image. White is the area kept; all white means everything is kept.
+
+The keep fields use ComfyUI's built-in SAM 3 (ComfyUI 0.20 or newer). Put `sam3.1_multiplex_fp16.safetensors` from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) (folder `checkpoints`) in `ComfyUI/models/checkpoints` and pick it under `sam_checkpoint`. It is loaded only when a keep field is filled in.
+
+The node's help panel has the same reference. The rest of this README is about Krea2 Edit Prep.
 
 ## Wiring
 

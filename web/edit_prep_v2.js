@@ -1,0 +1,172 @@
+import { app } from "../../scripts/app.js";
+
+// Krea2 Edit Prep V2: each image's keep text and strength sit on that image's row, beside its sockets,
+// instead of in the widget list below. The values stay in the node's own (hidden) widgets.
+const LINE = LiteGraph.NODE_SLOT_HEIGHT;
+const LABELS = 138;  // room for the socket labels on the left
+const MASKS = 20;    // room for the mask output sockets on the right
+const FIRST = 4;     // model, clip, vae, latent come before the rows
+
+const ROWS = [
+    { input: "scene", lines: 1, choice: "scene_fit", strength: "scene_strength" },
+    { input: "identity", lines: 2, keep: "identity_keep", strength: "identity_strength", mask: "identity_mask", hint: "keep, e.g. head" },
+    ...[1, 2, 3, 4].map((i) => ({ input: `reference_${i}`, lines: 2, keep: `reference_${i}_keep`, strength: `reference_${i}_strength`,
+                                  mask: `reference_${i}_mask`, hint: "keep, e.g. dog" })),
+];
+const HEIGHT = ROWS.reduce((sum, row) => sum + row.lines, 0) * LINE;
+
+const style = document.createElement("style");
+style.textContent = `
+.gg-krea2-rows { box-sizing: border-box; padding-left: ${LABELS}px; font-size: 11px; }
+/* The rows lie over the socket lines. Only the fields take the pointer, so sockets and their wires stay the canvas's. */
+.gg-krea2-rows, :has(> .gg-krea2-rows) { pointer-events: none !important; }
+.gg-krea2-rows input, .gg-krea2-rows select, .gg-krea2-rows .strength { pointer-events: auto; }
+.gg-krea2-rows .row { display: flex; gap: 4px; align-items: flex-start; box-sizing: border-box; padding-top: 1px; }
+.gg-krea2-rows input, .gg-krea2-rows select, .gg-krea2-rows .strength { box-sizing: border-box; height: ${LINE - 2}px; min-width: 0; padding: 0 5px; font: inherit;
+    color: var(--input-text); background: var(--comfy-input-bg); border: 1px solid var(--border-color); border-radius: 4px; outline: none; }
+.gg-krea2-rows input:focus, .gg-krea2-rows select:focus { border-color: var(--input-text); }
+.gg-krea2-rows .keep, .gg-krea2-rows select { flex: 1; }
+.gg-krea2-rows .strength { flex: none; width: 54px; text-align: center; }
+.gg-krea2-rows div.strength { line-height: ${LINE - 4}px; cursor: ew-resize; user-select: none; touch-action: none; }
+.gg-krea2-rows .keep::placeholder { color: var(--descrip-text); opacity: 0.6; }
+`;
+document.head.append(style);
+
+function element(tag, props) {
+    return Object.assign(document.createElement(tag), props);
+}
+
+function build(node) {
+    const widget = (name) => node.widgets.find((w) => w.name === name);
+    const root = element("div", { className: "gg-krea2-rows" });
+    const syncs = [];
+    // A field shows its widget's value and writes back to it, so saving, loading and queueing use the widget as always.
+    const field = (name, el, parse = (v) => v) => {
+        const w = widget(name);
+        if (!w) return null;
+        w.hidden = true;
+        el.title = w.tooltip ?? w.options?.tooltip ?? "";
+        el.onchange = () => {
+            w.value = parse(el.value);
+            el.value = w.value;
+            w.callback?.(w.value);
+            node.graph?.setDirtyCanvas(true, true);
+        };
+        syncs.push(() => { el.value = w.value; });
+        return el;
+    };
+    // Like a LoRA Multi-Stack cell: drag left or right to adjust, double-click to type a value.
+    const strength = (name) => {
+        const w = widget(name);
+        if (!w) return null;
+        w.hidden = true;
+        const view = element("div", { className: "strength", title: `${w.tooltip ?? w.options?.tooltip ?? ""}\ndrag left/right: adjust · double-click: type a value`.trim() });
+        const fill = () => { view.textContent = Number(w.value).toFixed(2); };
+        const set = (value) => {
+            w.value = Math.max(0, Math.round(value * 100) / 100);
+            w.callback?.(w.value);
+            fill();
+            node.graph?.setDirtyCanvas(true, true);
+        };
+        syncs.push(fill);
+        let drag = null;
+        view.onpointerdown = (event) => {
+            if (event.button) return;
+            event.stopPropagation();
+            drag = { x: event.clientX, start: Number(w.value) };
+            view.setPointerCapture?.(event.pointerId);
+        };
+        view.onpointermove = (event) => {
+            if (!drag) return;
+            const dx = event.clientX - drag.x;
+            if (!drag.moved && Math.abs(dx) < 4) return;
+            drag.moved = true;
+            set(drag.start + dx / 200);
+        };
+        view.onpointerup = view.onpointercancel = () => { drag = null; };
+        view.ondblclick = () => {
+            const input = element("input", { className: "strength", value: view.textContent });
+            let done = false;
+            const commit = (save) => {
+                if (done) return;
+                done = true;
+                const number = Number(input.value.trim());
+                if (save && input.value.trim() && Number.isFinite(number)) set(number);
+                input.replaceWith(view);
+            };
+            input.onkeydown = (event) => {
+                event.stopPropagation();
+                if (event.key === "Enter") commit(true);
+                if (event.key === "Escape") commit(false);
+            };
+            input.onblur = () => commit(true);
+            view.replaceWith(input);
+            input.focus();
+            input.select();
+        };
+        return view;
+    };
+    const hasMasks = node.outputs?.some((output) => output.name === "identity_mask");
+    for (const row of ROWS) {
+        const line = element("div", { className: "row" });
+        line.style.height = `${row.lines * LINE}px`;
+        line.style.paddingRight = `${hasMasks ? MASKS : 8}px`;
+        if (row.keep) line.append(field(row.keep, element("input", { className: "keep", type: "text", placeholder: row.hint })) ?? "");
+        if (row.choice) {
+            const select = element("select");
+            for (const value of widget(row.choice)?.options?.values ?? []) select.append(element("option", { value, textContent: value }));
+            line.append(field(row.choice, select) ?? "");
+        }
+        if (row.strength) line.append(strength(row.strength) ?? "");
+        root.append(line);
+    }
+    const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: () => HEIGHT, getMaxHeight: () => HEIGHT });
+    rows.serialize = false;
+    // First in the list, so it starts right under the four plain sockets and the remaining widgets follow it.
+    node.widgets.unshift(node.widgets.pop());
+    node.widgets_start_y = FIRST * LINE + 4;
+    node.ggSync = () => syncs.forEach((sync) => sync());
+    node.ggSync();
+}
+
+// Each mask output socket sits on the right end of its row, unlabelled: the row says which image it belongs to
+// and the socket colour says mask.
+function placeMasks(node) {
+    let line = FIRST;
+    for (const row of ROWS) {
+        const output = node.outputs?.find((o) => o.name === row.mask);
+        if (output) {
+            // 9 px in from the edge, where the canvas puts every other output.
+            output.pos = [node.size[0] - 9, (line + 0.7) * LINE];
+            if (!Object.hasOwn(output, "renderingLabel")) Object.defineProperty(output, "renderingLabel", { get: () => "", configurable: true });
+        }
+        line += row.lines;
+    }
+}
+
+app.registerExtension({
+    name: "gg.krea2.EditPrepV2",
+    beforeRegisterNodeDef(nodeType, nodeData) {
+        if (nodeData.name !== "Krea2EditPrepV2") return;
+        const created = nodeType.prototype.onNodeCreated;
+        nodeType.prototype.onNodeCreated = function () {
+            created?.apply(this, arguments);
+            // Nodes 2.0 draws its own layout; the plain widgets stay there.
+            if (LiteGraph.vueNodesMode) return;
+            build(this);
+            this.setSize([Math.max(this.size[0], LABELS + 230), this.computeSize()[1]]);
+            placeMasks(this);
+        };
+        const configured = nodeType.prototype.onConfigure;
+        nodeType.prototype.onConfigure = function () {
+            configured?.apply(this, arguments);
+            this.ggSync?.();
+            if (this.ggSync) placeMasks(this);
+        };
+        const resized = nodeType.prototype.onResize;
+        nodeType.prototype.onResize = function () {
+            resized?.apply(this, arguments);
+            if (this.ggSync) placeMasks(this);
+        };
+    },
+});

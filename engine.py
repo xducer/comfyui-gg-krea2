@@ -369,13 +369,33 @@ def _prep(image, grounding_px):
     return samples.movedim(1, -1)[:, :, :, :3]
 
 
-def grounded_encode(clip, prompt, image, image_b, grounding_px):
-    if image is None:  # text-only fallback = old behavior
+def grounding_spans(images, grounding_px):
+    """(start, end) of each image's tokens in grounded_encode's conditioning, which starts at the first
+    <|vision_start|>. Token counts follow comfy.text_encoders.qwen_vl.process_qwen2vl_images (patch 16, merge 2)."""
+    spans, pos = [], 0
+    for image in images:
+        h, w = image.shape[1], image.shape[2]
+        if grounding_px and max(h, w) > grounding_px:
+            s = grounding_px / max(h, w)
+            h, w = round(h * s), round(w * s)
+        h_bar, w_bar = round(h / 32) * 32, round(w / 32) * 32
+        if h_bar * w_bar > 12845056:
+            beta = math.sqrt(h * w / 12845056)
+            h_bar, w_bar = max(32, math.floor(h / beta / 32) * 32), max(32, math.floor(w / beta / 32) * 32)
+        elif h_bar * w_bar < 3136:
+            beta = math.sqrt(3136 / (h * w))
+            h_bar, w_bar = math.ceil(h * beta / 32) * 32, math.ceil(w * beta / 32) * 32
+        n = (h_bar // 32) * (w_bar // 32)
+        spans.append((pos + 1, pos + 1 + n))
+        pos += n + 2
+    return spans
+
+
+def grounded_encode(clip, prompt, images, grounding_px):
+    if not images:  # text-only fallback = old behavior
         tokens = clip.tokenize(prompt)
         return clip.encode_from_tokens_scheduled(tokens)
-    imgs = [_prep(image, grounding_px)]
-    if image_b is not None:
-        imgs.append(_prep(image_b, grounding_px))
+    imgs = [_prep(image, grounding_px) for image in images]
     template = ("<|im_start|>system\n" + GROUNDING_SYSTEM + "<|im_end|>\n<|im_start|>user\n"
                 + "<|vision_start|><|image_pad|><|vision_end|>" * len(imgs) + "{}<|im_end|>\n<|im_start|>assistant\n")
     tokens = clip.tokenize(prompt, images=imgs, llama_template=template)

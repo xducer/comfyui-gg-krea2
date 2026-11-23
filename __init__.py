@@ -1,5 +1,10 @@
-import torch
+import logging
 
+import torch
+import torch.nn.functional as F
+
+import comfy.sd
+import folder_paths
 import nodes
 
 from . import engine
@@ -8,6 +13,8 @@ FIT_MODES = ["fit", "crop (legacy)"]
 NEGATIVE_MODES = ["zero (CFG 1)", "grounded (CFG > 1)"]
 POSITIONS = ["aligned (trained)", "beside (right of target)", "bag of features"]
 USES = ["grounding + pixels", "grounding only", "pixels only"]
+SCENE_FITS = ["crop to fill", "fit inside"]
+SAM_CHECKPOINT = "sam3.1_multiplex_fp16.safetensors"
 # Default per-layer weights of Conditioning Krea2 Rebalance by nova452
 # (https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance, Apache-2.0).
 REBALANCE_WEIGHTS = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.5, 5.0, 1.1, 4.0, 1.0]
@@ -82,15 +89,15 @@ class Krea2EditPrep:
                 ((image, image_boost, image_mask, image_position, image_use),
                  (image_b, image_b_boost, image_b_mask, image_b_position, image_b_use))
                 if ref is not None and boost > 0]
-        grounded = [ref[0] for ref in refs if ref[4] != USES[2]] + [None, None]
+        grounded = [ref[0] for ref in refs if ref[4] != USES[2]]
         refs = [ref for ref in refs if ref[4] != USES[1]]
         (first, first_boost, *_), (second, second_boost, *_) = (refs + [(None, 1.0, None, None, None)] * 2)[:2]
 
-        positive = engine.grounded_encode(clip, prompt, grounded[0], grounded[1], grounding_px)
+        positive = engine.grounded_encode(clip, prompt, grounded, grounding_px)
         if rebalance:
             positive = rebalance_conditioning(positive, rebalance_multiplier)
         if negative == NEGATIVE_MODES[1]:
-            negative = engine.grounded_encode(clip, "", grounded[0], grounded[1], grounding_px)
+            negative = engine.grounded_encode(clip, "", grounded, grounding_px)
             if rebalance:
                 negative = rebalance_conditioning(negative, rebalance_multiplier)
         else:
@@ -112,7 +119,176 @@ class Krea2EditPrep:
         return (model, positive, negative)
 
 
-NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep}
-NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)"}
-# web/docs/Krea2EditPrep.md is the node help page in the ComfyUI frontend.
+def mask_box(image, mask):
+    # Load Image's MASK is empty when nothing is painted; that means the whole image.
+    if mask is None:
+        return None
+    mask = mask.reshape(-1, mask.shape[-2], mask.shape[-1])[:1]
+    if mask.shape[-2:] != image.shape[1:3]:
+        mask = F.interpolate(mask[None], size=image.shape[1:3], mode="bilinear")[0]
+    ys, xs = torch.nonzero(mask[0] > 0.5, as_tuple=True)
+    if ys.numel() == 0:
+        return None
+    return mask, int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
+
+
+def cut_out(image, mask):
+    # The masked area on grey, cropped to it: the text encoder sees the jacket, not who wears it.
+    # Returns the image and the area of the original it uses, as a mask.
+    box = mask_box(image, mask)
+    if box is None:
+        return image, torch.ones(image.shape[:3])
+    mask, y0, y1, x0, x1 = box
+    cut = torch.lerp(torch.full_like(image[..., :3], 0.5), image[..., :3], mask.to(image)[..., None])
+    return cut[:, y0:y1, x0:x1], mask
+
+
+def identity_crop(image, mask):
+    # The mask's box grown to head and shoulders, surroundings kept: a head alone gives a weaker likeness.
+    box = mask_box(image, mask)
+    used = torch.ones(image.shape[:3])
+    if box is None:
+        return image, used
+    _, y0, y1, x0, x1 = box
+    h, w = y1 - y0, x1 - x0
+    y0, x0 = max(0, y0 - h // 10), max(0, x0 - w // 4)
+    used = torch.zeros_like(used)
+    used[:, y0:y1 + h, x0:x1 + w // 4] = 1
+    return image[:, y0:y1 + h, x0:x1 + w // 4], used
+
+
+def keep_mask(image, mask, keep, sam_checkpoint, sam):
+    # A painted mask wins; otherwise SAM 3 finds what the text names. sam holds the loaded checkpoint
+    # for the rest of this run of the node.
+    if (mask is not None and mask.any()) or not keep.strip():
+        return mask
+    if not sam:
+        path = folder_paths.get_full_path("checkpoints", sam_checkpoint)
+        if path is None:
+            raise ValueError(f'Krea2 Edit Prep V2: keeping "{keep}" needs the SAM 3 checkpoint {sam_checkpoint} in '
+                             'ComfyUI/models/checkpoints. Install it, pick another sam_checkpoint, wire a mask, or clear the field.')
+        sam.extend(comfy.sd.load_checkpoint_guess_config(path, output_vae=False,
+                                                         embedding_directory=folder_paths.get_folder_paths("embeddings"))[:2])
+    sam_model, sam_clip = sam
+    conditioning = sam_clip.encode_from_tokens_scheduled(sam_clip.tokenize(keep))
+    mask = nodes.NODE_CLASS_MAPPINGS["SAM3_Detect"].execute(sam_model, image, conditioning=conditioning).result[0]
+    if not mask.any():
+        logging.warning(f'Krea2 Edit Prep V2: SAM found no "{keep}"; using the whole image.')
+    return mask
+
+
+def scale_spans(conditioning, spans):
+    # A reference's strength scales its own tokens in the conditioning.
+    out = []
+    for cond, extras in conditioning:
+        cond = cond.clone()
+        for start, end, strength in spans:
+            cond[:, start:end] *= strength
+        out.append([cond, extras])
+    return out
+
+
+def crop_to_shape(image, h, w):
+    # Centre crop to the picture's proportions. A scene of another shape covers only a band of the
+    # picture, and the model fills the rest from the other images.
+    ih, iw = image.shape[1:3]
+    ch, cw = min(ih, round(iw * h / w)), min(iw, round(ih * w / h))
+    y0, x0 = (ih - ch) // 2, (iw - cw) // 2
+    return image[:, y0:y0 + ch, x0:x0 + cw]
+
+
+class Krea2EditPrepV2:
+    @classmethod
+    def INPUT_TYPES(cls):
+        optional = {
+            "scene": ("IMAGE", {"tooltip": "the place; its layout is kept"}),
+            "identity": ("IMAGE", {"tooltip": "the person to keep: a portrait, or a character sheet with identity_mask on the head"}),
+            "identity_mask": ("MASK", {"tooltip": "the head; the node keeps the head and shoulders around it"}),
+            "identity_keep": ("STRING", {"default": "", "tooltip": "instead of a mask: what SAM should find, e.g. head"}),
+        }
+        for i in range(1, 5):
+            optional[f"reference_{i}"] = ("IMAGE", {"tooltip": "an outfit, object or animal to include; its layout is free"})
+            optional[f"reference_{i}_mask"] = ("MASK", {"tooltip": "the part to use; everything else is hidden. "
+                                                                 "Mask the clothes when someone else wears them"})
+            optional[f"reference_{i}_strength"] = ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
+                                                             "tooltip": "how much this reference counts: below 1 it is followed more loosely, "
+                                                                        "above about 2 nothing more changes; 0 leaves it out"})
+            optional[f"reference_{i}_keep"] = ("STRING", {"default": "", "tooltip": "instead of a mask: what SAM should find, "
+                                                                                    "e.g. dog, or jacket, jeans, boots"})
+        optional["scene_fit"] = (SCENE_FITS, {"default": SCENE_FITS[0],
+                                              "tooltip": "crop to fill = the scene is cropped to the picture's shape and covers it; "
+                                                         "fit inside = the whole scene is kept and the model invents the rest"})
+        # SAM 3 files first; the default is listed even when it is not installed, so the node says what it needs.
+        checkpoints = sorted(folder_paths.get_filename_list("checkpoints"), key=lambda name: "sam3" not in name.lower())
+        if not checkpoints or "sam3" not in checkpoints[0].lower():
+            checkpoints.insert(0, SAM_CHECKPOINT)
+        optional["sam_checkpoint"] = (checkpoints, {"tooltip": "the SAM 3 checkpoint the keep fields use, from models/checkpoints; "
+                                                               "loaded only when a keep field is filled in"})
+        return {
+            "required": {
+                "model": ("MODEL", {"tooltip": "Krea 2 with an edit LoRA (identity or general) applied"}),
+                "clip": ("CLIP",),
+                "vae": ("VAE",),
+                "latent": ("LATENT", {"tooltip": "the same latent you feed KSampler.latent_image"}),
+                "prompt": ("STRING", {"multiline": True, "default": ""}),
+                "identity_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
+                                                "tooltip": "fidelity to the identity image; 0 = described to the model, not shown"}),
+                "scene_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
+                                             "tooltip": "fidelity to the scene image; 0 = described to the model, not shown"}),
+                "grounding_px": ("INT", {"default": 1024, "min": 0, "max": 4096, "step": 64,
+                                         "tooltip": "longest side the text encoder sees of each image; 0 = native"}),
+            },
+            "optional": optional,
+        }
+
+    RETURN_TYPES = ("MODEL", "CONDITIONING", "CONDITIONING", "MASK", "MASK", "MASK", "MASK", "MASK")
+    RETURN_NAMES = ("model", "positive", "negative", "identity_mask", "reference_1_mask", "reference_2_mask",
+                    "reference_3_mask", "reference_4_mask")
+    OUTPUT_TOOLTIPS = (None, None, None) + ("mask used: white is the area kept. All white = no mask, everything is kept",) * 5
+    FUNCTION = "prep"
+    CATEGORY = "krea2/gg"
+    DESCRIPTION = ("Prepares model and conditioning for KSampler from an identity image, a scene and up to four "
+                   "references (outfits, objects, animals), each with an optional mask. Every image is optional.")
+
+    def prep(self, model, clip, vae, latent, prompt, identity_strength, scene_strength, grounding_px,
+             identity=None, identity_mask=None, identity_keep="", scene=None, scene_fit=SCENE_FITS[0],
+             sam_checkpoint=SAM_CHECKPOINT, **references):
+        if scene is not None and scene_fit == SCENE_FITS[0]:
+            scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
+        used, sam = [torch.zeros(1, 64, 64)] * 5, []
+        if identity is not None:
+            identity, used[0] = identity_crop(identity, keep_mask(identity, identity_mask, identity_keep, sam_checkpoint, sam))
+        grounded = [image for image in (scene, identity) if image is not None]
+        strengths = [1.0] * len(grounded)
+        for i in range(1, 5):
+            reference, strength = references.get(f"reference_{i}"), references.get(f"reference_{i}_strength", 1.0)
+            if reference is not None and strength > 0:
+                reference, used[i] = cut_out(reference, keep_mask(reference, references.get(f"reference_{i}_mask"),
+                                                                  references.get(f"reference_{i}_keep", ""), sam_checkpoint, sam))
+                grounded.append(reference)
+                strengths.append(strength)
+        spans = [(start, end, strength) for (start, end), strength in zip(engine.grounding_spans(grounded, grounding_px), strengths)
+                 if strength != 1.0]
+
+        positive = scale_spans(engine.grounded_encode(clip, prompt, grounded, grounding_px), spans)
+        # An empty prompt on the same images, the edit LoRAs' trained unconditional. A zeroed negative burns the
+        # picture at CFG above 1; at CFG 1 the sampler never evaluates the negative.
+        negative = scale_spans(engine.grounded_encode(clip, "", grounded, grounding_px), spans)
+
+        # Scene first, aligned with the target; identity last, beside it. The engine's ref_boost and
+        # ref_position apply to the last source, the _a ones to the first of two.
+        sources = [(image, strength, position) for image, strength, position in
+                   ((scene, scene_strength, POSITIONS[0]), (identity, identity_strength, POSITIONS[1]))
+                   if image is not None and strength > 0]
+        if not sources:
+            return (model, positive, negative, *used)
+        (first, first_strength, first_position), (last, last_strength, last_position) = sources[0], sources[-1]
+        model = engine.patch_model(model, vae, latent, first, last if len(sources) == 2 else None, "fit",
+                                   last_strength, first_strength if len(sources) == 2 else 1.0, None,
+                                   last_position, first_position)
+        return (model, positive, negative, *used)
+
+NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2EditPrepV2": Krea2EditPrepV2}
+NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2EditPrepV2": "Krea2 Edit Prep V2 (gg)"}
+# web/docs/<node id>.md is the node help page in the ComfyUI frontend.
 WEB_DIRECTORY = "./web"

@@ -2,6 +2,12 @@
 
 ## Unreleased (0.3.2)
 
+- New **Krea2 Edit Prep V2**: a scene, an identity image and up to four references (outfits, objects, animals), one row each with its own strength. Krea2 Edit Prep is unchanged.
+  - Type what to keep from an image (`dog`, `head`, `jacket, jeans, boots`) and the rest of it is hidden; needs a SAM 3 checkpoint in `models/checkpoints`, chosen under `sam_checkpoint`. A wired mask does the same.
+  - On the identity image the mask picks the head, for example on a character sheet, and the node keeps the head and shoulders around it.
+  - `scene_fit`: crop the scene to the picture's shape (default) or fit it inside.
+  - A mask output per row shows what was used from that image.
+  - The negative is an empty prompt on the same images, so it works at any CFG (Krea 2 Raw at CFG 3 to 4) without a setting.
 - README: the Identity Edit V1.2 LoRA is named next to the V2 LoRAs where both work, including its license.
 
 ## 0.3.1 (2026-10-30)
