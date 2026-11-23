@@ -29,6 +29,7 @@ style.textContent = `
 .gg-krea2-rows .strength { flex: none; width: 54px; text-align: center; }
 .gg-krea2-rows div.strength { line-height: ${LINE - 4}px; cursor: ew-resize; user-select: none; touch-action: none; }
 .gg-krea2-rows .keep::placeholder { color: var(--descrip-text); opacity: 0.6; }
+.gg-krea2-rows.off { opacity: 0.35; }
 `;
 document.head.append(style);
 
@@ -125,6 +126,16 @@ function build(node) {
     // First in the list, so it starts right under the four plain sockets and the remaining widgets follow it.
     node.widgets.unshift(node.widgets.pop());
     node.widgets_start_y = FIRST * LINE + 4;
+    // With the node disabled the rows do nothing, so they are dimmed.
+    const use = widget("enable_node");
+    if (use) {
+        const changed = use.callback;
+        use.callback = function () {
+            changed?.apply(this, arguments);
+            root.classList.toggle("off", !use.value);
+        };
+        syncs.push(() => root.classList.toggle("off", !use.value));
+    }
     node.ggSync = () => syncs.forEach((sync) => sync());
     node.ggSync();
 }

@@ -33,6 +33,7 @@ Instead of wiring a mask, type what to keep: `dog`, `head`, or several things li
 - **reference strength**: below 1 the reference is followed more loosely (at 0.25 a dog keeps its kind but loses its markings and bandana); above about 2 nothing more changes; 0 leaves the reference out.
 - **scene_fit**: *crop to fill* crops the scene to the picture's shape so it covers the whole picture. *fit inside* keeps the whole scene; where it doesn't reach, the model invents the rest, often from the references.
 - **grounding_px**: the longest side the text encoder sees of each image.
+- **enable_node**: disabled turns the node into plain text-to-image without rewiring: the images are ignored, the model passes through unchanged and the prompt is encoded as text only. It takes a wire, so one boolean can switch a whole workflow.
 
 The `negative` output is an empty prompt on the same images. It works at any CFG, so Krea 2 Raw at CFG 3 to 4 needs no extra node; at CFG 1 (Turbo) the sampler ignores it.
 

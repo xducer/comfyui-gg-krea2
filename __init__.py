@@ -224,6 +224,9 @@ class Krea2EditPrepV2:
             checkpoints.insert(0, SAM_CHECKPOINT)
         optional["sam_checkpoint"] = (checkpoints, {"tooltip": "the SAM 3 checkpoint the keep fields use, from models/checkpoints; "
                                                                "loaded only when a keep field is filled in"})
+        optional["enable_node"] = ("BOOLEAN", {"default": True, "label_on": "enabled", "label_off": "disabled",
+                                               "tooltip": "disabled = plain text-to-image: the images are ignored, the model passes "
+                                                          "through unchanged and the prompt is encoded as text only"})
         return {
             "required": {
                 "model": ("MODEL", {"tooltip": "Krea 2 with an edit LoRA (identity or general) applied"}),
@@ -252,7 +255,9 @@ class Krea2EditPrepV2:
 
     def prep(self, model, clip, vae, latent, prompt, identity_strength, scene_strength, grounding_px,
              identity=None, identity_mask=None, identity_keep="", scene=None, scene_fit=SCENE_FITS[0],
-             sam_checkpoint=SAM_CHECKPOINT, **references):
+             sam_checkpoint=SAM_CHECKPOINT, enable_node=True, **references):
+        if not enable_node:
+            identity, scene, references = None, None, {}
         if scene is not None and scene_fit == SCENE_FITS[0]:
             scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
         used, sam = [torch.zeros(1, 64, 64)] * 5, []
