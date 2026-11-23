@@ -143,6 +143,9 @@ function build(node) {
 // Each mask output socket sits on the right end of its row, unlabelled: the row says which image it belongs to
 // and the socket colour says mask.
 function placeMasks(node) {
+    // The latent output sits opposite the latent input.
+    const latent = node.outputs?.find((o) => o.name === "latent");
+    if (latent) latent.pos = [node.size[0] - 9, (FIRST - 1 + 0.7) * LINE];
     let line = FIRST;
     for (const row of ROWS) {
         const output = node.outputs?.find((o) => o.name === row.mask);

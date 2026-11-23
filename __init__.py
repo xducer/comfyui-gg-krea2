@@ -4,6 +4,7 @@ import torch
 import torch.nn.functional as F
 
 import comfy.sd
+import comfy.utils
 import folder_paths
 import nodes
 
@@ -15,6 +16,7 @@ POSITIONS = ["aligned (trained)", "beside (right of target)", "bag of features"]
 USES = ["grounding + pixels", "grounding only", "pixels only"]
 SCENE_FITS = ["crop to fill", "fit inside"]
 SAM_CHECKPOINT = "sam3.1_multiplex_fp16.safetensors"
+START_LATENTS = ["input latent", "scene", "identity", "reference_1", "reference_2", "reference_3", "reference_4"]
 # Default per-layer weights of Conditioning Krea2 Rebalance by nova452
 # (https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance, Apache-2.0).
 REBALANCE_WEIGHTS = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.5, 5.0, 1.1, 4.0, 1.0]
@@ -197,6 +199,14 @@ def crop_to_shape(image, h, w):
     return image[:, y0:y0 + ch, x0:x0 + cw]
 
 
+def image_latent(image, vae, latent):
+    # The image centre-cropped to the latent's proportions and encoded at its size, to start sampling from.
+    h, w = latent["samples"].shape[-2:]
+    pixels = comfy.utils.common_upscale(crop_to_shape(image, h, w)[..., :3].movedim(-1, 1), w * 8, h * 8, "lanczos", "disabled")
+    samples = vae.encode(pixels.movedim(1, -1))
+    return {"samples": comfy.utils.repeat_to_batch_size(samples, latent["samples"].shape[0])}
+
+
 class Krea2EditPrepV2:
     @classmethod
     def INPUT_TYPES(cls):
@@ -227,6 +237,13 @@ class Krea2EditPrepV2:
         optional["enable_node"] = ("BOOLEAN", {"default": True, "label_on": "enabled", "label_off": "disabled",
                                                "tooltip": "disabled = plain text-to-image: the images are ignored, the model passes "
                                                           "through unchanged and the prompt is encoded as text only"})
+        optional["rebalance"] = ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.05,
+                                           "tooltip": "0 = off. Otherwise Conditioning Krea2 Rebalance's default per-layer weights times "
+                                                      "this, on positive and negative; about 0.7-0.8 with the V2 LoRAs, 1.0 with V1.2"})
+        optional["start_latent"] = (START_LATENTS, {"default": START_LATENTS[0],
+                                                    "tooltip": "what the latent output holds: the latent you connected, or one of the images "
+                                                               "cropped to its size and encoded, to start sampling from that image "
+                                                               "(lower the sampler's denoise, e.g. 0.75)"})
         return {
             "required": {
                 "model": ("MODEL", {"tooltip": "Krea 2 with an edit LoRA (identity or general) applied"}),
@@ -244,10 +261,11 @@ class Krea2EditPrepV2:
             "optional": optional,
         }
 
-    RETURN_TYPES = ("MODEL", "CONDITIONING", "CONDITIONING", "MASK", "MASK", "MASK", "MASK", "MASK")
+    RETURN_TYPES = ("MODEL", "CONDITIONING", "CONDITIONING", "MASK", "MASK", "MASK", "MASK", "MASK", "LATENT")
     RETURN_NAMES = ("model", "positive", "negative", "identity_mask", "reference_1_mask", "reference_2_mask",
-                    "reference_3_mask", "reference_4_mask")
-    OUTPUT_TOOLTIPS = (None, None, None) + ("mask used: white is the area kept. All white = no mask, everything is kept",) * 5
+                    "reference_3_mask", "reference_4_mask", "latent")
+    OUTPUT_TOOLTIPS = ((None, None, None) + ("mask used: white is the area kept. All white = no mask, everything is kept",) * 5
+                       + ("for the sampler's latent_image: the connected latent, or the image chosen under start_latent",))
     FUNCTION = "prep"
     CATEGORY = "krea2/gg"
     DESCRIPTION = ("Prepares model and conditioning for KSampler from an identity image, a scene and up to four "
@@ -255,9 +273,12 @@ class Krea2EditPrepV2:
 
     def prep(self, model, clip, vae, latent, prompt, identity_strength, scene_strength, grounding_px,
              identity=None, identity_mask=None, identity_keep="", scene=None, scene_fit=SCENE_FITS[0],
-             sam_checkpoint=SAM_CHECKPOINT, enable_node=True, **references):
+             sam_checkpoint=SAM_CHECKPOINT, enable_node=True, rebalance=0.0, start_latent=START_LATENTS[0], **references):
         if not enable_node:
             identity, scene, references = None, None, {}
+        start = {"scene": scene, "identity": identity, **references}.get(start_latent)
+        if start is not None:
+            latent = image_latent(start, vae, latent)
         if scene is not None and scene_fit == SCENE_FITS[0]:
             scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
         used, sam = [torch.zeros(1, 64, 64)] * 5, []
@@ -279,6 +300,8 @@ class Krea2EditPrepV2:
         # An empty prompt on the same images, the edit LoRAs' trained unconditional. A zeroed negative burns the
         # picture at CFG above 1; at CFG 1 the sampler never evaluates the negative.
         negative = scale_spans(engine.grounded_encode(clip, "", grounded, grounding_px), spans)
+        if rebalance:
+            positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
 
         # Scene first, aligned with the target; identity last, beside it. The engine's ref_boost and
         # ref_position apply to the last source, the _a ones to the first of two.
@@ -286,12 +309,12 @@ class Krea2EditPrepV2:
                    ((scene, scene_strength, POSITIONS[0]), (identity, identity_strength, POSITIONS[1]))
                    if image is not None and strength > 0]
         if not sources:
-            return (model, positive, negative, *used)
+            return (model, positive, negative, *used, latent)
         (first, first_strength, first_position), (last, last_strength, last_position) = sources[0], sources[-1]
         model = engine.patch_model(model, vae, latent, first, last if len(sources) == 2 else None, "fit",
                                    last_strength, first_strength if len(sources) == 2 else 1.0, None,
                                    last_position, first_position)
-        return (model, positive, negative, *used)
+        return (model, positive, negative, *used, latent)
 
 NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2EditPrepV2": Krea2EditPrepV2}
 NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2EditPrepV2": "Krea2 Edit Prep V2 (gg)"}

@@ -33,6 +33,8 @@ Instead of wiring a mask, type what to keep: `dog`, `head`, or several things li
 - **reference strength**: below 1 the reference is followed more loosely (at 0.25 a dog keeps its kind but loses its markings and bandana); above about 2 nothing more changes; 0 leaves the reference out.
 - **scene_fit**: *crop to fill* crops the scene to the picture's shape so it covers the whole picture. *fit inside* keeps the whole scene; where it doesn't reach, the model invents the rest, often from the references.
 - **grounding_px**: the longest side the text encoder sees of each image.
+- **rebalance**: 0 is off. Any other value applies Conditioning Krea2 Rebalance's default per-layer weights times that value to `positive` and `negative`; about 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.
+- **start_latent**: what the `latent` output holds. *input latent* passes on whatever is connected to the `latent` input, usually an empty latent. Choosing an image crops it to that latent's size and encodes it, so sampling starts from the image and keeps its framing; lower the sampler's denoise for that (for example 0.75). Connect the `latent` output to the sampler's `latent_image`.
 - **enable_node**: disabled turns the node into plain text-to-image without rewiring: the images are ignored, the model passes through unchanged and the prompt is encoded as text only. It takes a wire, so one boolean can switch a whole workflow.
 
 The `negative` output is an empty prompt on the same images. It works at any CFG, so Krea 2 Raw at CFG 3 to 4 needs no extra node; at CFG 1 (Turbo) the sampler ignores it.

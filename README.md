@@ -51,6 +51,8 @@ Every image is optional. It outputs `model`, `positive` and `negative` like Krea
 - **Keep field**: type what to keep from an image, such as `dog`, `bottle` or `jacket, jeans, boots`, and the rest of that image is hidden, so a dog photo doesn't bring its forest along. For the identity, `head` picks the portrait on a character sheet; the node keeps the head and shoulders around it. A mask wired to the row's mask input does the same and wins over the text.
 - **Outfits worn by someone else**: keep only the clothes. A reference that shows another person's head replaces the identity.
 - **Strength**: drag left or right, or double-click to type. For `scene` and `identity`, above 1 copies the image more closely and 0 describes it without showing it. For a reference, below 1 follows it more loosely and 0 leaves it out; above about 2 nothing more changes.
+- **rebalance**: 0 is off; any other value applies the Rebalance per-layer weights times that value to `positive` and `negative`.
+- **start_latent**: the `latent` output is the latent you connected, or one of the images cropped to its size and encoded. Starting from an image at a denoise of about 0.75 keeps that photo's framing.
 - **enable_node**: disable it for plain text-to-image without rewiring. The images are ignored, the model passes through unchanged and the prompt is encoded as text only.
 - **Mask outputs**: the green output on a row is the mask used for that image. White is the area kept; all white means everything is kept.
 
