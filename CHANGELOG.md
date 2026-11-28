@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.3.2 (2026-11-28)
+## 0.4.0 (2026-11-28)
+
+Adds Krea2 Compose; existing Krea2 Edit Prep workflows remain compatible.
 
 - New node **Krea2 Compose**: a scene, an identity image and up to four references (outfits, objects, animals), one row each with its own strength. Krea2 Edit Prep is unchanged.
   - Type what to keep from an image (`dog`, `head`, `jacket, jeans, boots`) and the rest of it is hidden; needs a SAM 3 checkpoint in `models/checkpoints`, chosen under `sam_checkpoint`. A wired mask does the same.

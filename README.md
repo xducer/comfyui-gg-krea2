@@ -72,11 +72,14 @@ Each has a note listing the models it uses, where they go and where to download 
 
 ## What's new
 
-**0.3.2**
+**0.4.0**
+
+Adds Krea2 Compose; existing Krea2 Edit Prep workflows remain compatible.
+
 - New node **Krea2 Compose**: build one picture from a scene, a person to keep and up to four references (outfits, objects, animals), each on its own row with its own strength. See the [guide](docs/compose.md).
 - Type what to keep from an image (`dog`, `face`, `jacket, jeans`) and the rest of it is hidden, or wire a mask. The typed version uses ComfyUI's built-in SAM 3.
 - Example workflows for both nodes in the Templates browser, with their images and a note on the models they need.
-- Krea2 Edit Prep is unchanged. Saved workflows keep working.
+- Krea2 Edit Prep is unchanged.
 
 Earlier versions: see [CHANGELOG.md](CHANGELOG.md).
 
