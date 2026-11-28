@@ -139,21 +139,20 @@ function build(node) {
     const hint = element("div", { className: "hint", textContent: "keep fields need a SAM 3 checkpoint in models/checkpoints",
                                   title: "Download sam3.1_multiplex_fp16.safetensors (see the node's help) into ComfyUI/models/checkpoints, then press R or restart ComfyUI" });
     root.append(hint);
-    let noSam = null, list = null, flagged = false;
-    node.ggSam = (loaded) => {
+    let noSam = null, flagged = false;
+    node.ggSam = () => {
         const values = sam?.options?.values;
+        if (!values) return;
         // ComfyUI's refresh flags a node whose model name isn't in the new list, and it can do so after the name
         // was already swapped below. When the frame turns red while the name is fine, have it look again.
         if (!node.has_errors) flagged = false;
-        else if (!flagged && values?.includes(sam.value)) {
+        else if (!flagged && values.includes(sam.value)) {
             flagged = true;
             queueMicrotask(() => node.onWidgetChanged?.(sam.name, sam.value, sam.value, sam));
         }
-        const now = values && `${values.length}|${values[0]}`;
-        if (!values || (now === list && !loaded)) return;
-        list = now;
-        // A saved name that isn't in this install's list (another install's folder, or "(not installed)" where a
-        // file now is) shows what this install will use.
+        // A name that isn't in this install's list (another install's folder, a renamed file, or "(not installed)"
+        // where a file now is) shows what this install will use. Looked at on every draw: a refresh can change the
+        // list without changing its length or first entry.
         if (values.length && !values.includes(sam.value)) {
             const old = sam.value;
             sam.value = values[0];
@@ -189,7 +188,7 @@ function build(node) {
         };
         syncs.push(() => root.classList.toggle("off", !use.value));
     }
-    node.ggSync = () => { syncs.forEach((sync) => sync()); node.ggSam(true); };
+    node.ggSync = () => { syncs.forEach((sync) => sync()); node.ggSam(); };
     node.ggSync();
 }
 

@@ -280,7 +280,7 @@ class Krea2Compose:
     CATEGORY = "krea2/gg"
 
     @classmethod
-    def VALIDATE_INPUTS(cls, sam_checkpoint):
+    def VALIDATE_INPUTS(cls, sam_checkpoint=SAM_CHECKPOINT):
         # Naming sam_checkpoint here skips ComfyUI's check that it is in the list. A saved workflow may name a file this
         # install lacks; it only matters with a keep text, and prep then uses another SAM 3 file or says what to download.
         return True
