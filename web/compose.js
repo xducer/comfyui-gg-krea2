@@ -183,6 +183,10 @@ function build(node) {
     const height = () => (LiteGraph.vueNodesMode ? ROWS.length * (LINE + 6) : HEIGHT) + (noSam ? LINE : 0);
     const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: height, getMaxHeight: height });
     rows.serialize = false;
+    // A fixed size, not a layout size: Nodes 2.0 lets a widget that has a layout size grow with the node, which
+    // opened a gap between the rows and the prompt when the node was made taller. The canvas adds 4 px to this.
+    rows.computeLayoutSize = undefined;
+    rows.computeSize = () => [0, height() - 4];
     // ComfyUI sizes a DOM widget from widget.width, else from the node's rendered width, which is the larger of
     // node.size and a measured content size and so can be wider than the body the canvas draws. The rows must
     // match the sockets, which sit at node.size.
