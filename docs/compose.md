@@ -31,7 +31,7 @@ In the prompt, "the first image", "the second image" count the connected images 
 
 ## Keep fields
 
-By default the whole image is used. To use only part of it, type what to keep in the field on that row: `dog`, `bottle`, `sofa`. The rest of the image is hidden, so a dog photo doesn't bring its forest along.
+By default the whole image is used. The identity and reference rows each have a keep field (the scene is always used whole, cropped only by `scene_fit`). To use only part of an image, type what to keep in the field on its row: `dog`, `bottle`, `sofa`. The rest of the image is hidden, so a dog photo doesn't bring its forest along.
 
 - Several things at once: `jacket, jeans, boots`.
 - The best match for each name is taken; `face:4` takes up to four.
@@ -41,7 +41,7 @@ The keep fields use ComfyUI's built-in SAM 3 (ComfyUI 0.20 or newer). Put `sam3.
 
 ## Masks
 
-A mask does the same job as a keep word, without SAM. Paint it in the mask editor of the picture's Load Image node (right-click → Open in MaskEditor) and connect that node's `MASK` to the row's mask input. Any node that outputs a mask works.
+A mask does the same job as a keep word, without SAM. The identity and reference rows each have a mask input; the scene has none. Paint it in the mask editor of the picture's Load Image node (right-click → Open in MaskEditor) and connect that node's `MASK` to the row's mask input. Any node that outputs a mask works.
 
 - A painted mask wins over the keep word on the same row.
 - An empty mask (nothing painted) means the whole image, so leaving `MASK` connected is safe. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
@@ -52,7 +52,7 @@ This is different from Krea2 Edit Prep, where a mask only limits where an image'
 
 ### Mask outputs
 
-The green output on the right of each row is the mask the node used for that image. Connect a Preview Mask to check a keep word.
+The green output on the right of the identity row and of each reference row is the mask the node used for that image. The scene row has none. Connect a Preview Mask to check a keep word.
 
 - White is the area kept.
 - All white means the whole image was used: no mask, or SAM did not find the keep word.

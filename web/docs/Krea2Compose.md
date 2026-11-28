@@ -16,7 +16,7 @@ Turns an identity image, a scene and up to four references into `model`, `positi
 
 ## Mask outputs
 
-The green output on each row is the mask used for that image: white is the area kept, and all white means no mask (everything is kept). For the identity it is the head-and-shoulders box. Connect a Preview Mask to check.
+The green output on the identity row and on each reference row is the mask used for that image (the scene row has none): white is the area kept, and all white means no mask (everything is kept). For the identity it is the head-and-shoulders box. Connect a Preview Mask to check.
 
 ## Masks
 

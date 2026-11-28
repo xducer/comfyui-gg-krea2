@@ -15,11 +15,11 @@ Two nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand
 
 ![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with braided pigtails, a grey-haired man, a dog with a red scarf, a white fluffy sofa in an ice landscape, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, sofa, man, and pajamas, t-shirt. Three Preview Mask nodes show the dog, the sofa and the clothes cut out in white. The result shows the woman, wearing the t-shirt and pajamas, and the man on the white sofa in the penthouse, with the dog in front of them.](assets/readme/compose.png)
 
-*Six images, one picture: the room as `scene`, the woman as `identity`, and the dog, sofa, man and outfit as references, each cut down to the part named in its keep field. The three previews are the masks the node used for the dog, the sofa and the clothes. 8 steps, CFG 1, 1248 × 832, `rebalance` 1.25. All input images were generated.*
+*Six images, one picture: the room as the scene, the woman as the identity, and the dog, sofa, man and outfit as references, each cut down to the part named in its keep field.*
 
-Each image gets a row: a `scene` whose layout is kept, an `identity` whose likeness is kept, and up to four references for outfits, objects and animals. Type what to keep from an image (`dog`, `face`, `jacket, jeans`) and the rest of it is hidden, or wire a mask. Every row has its own strength, and a mask output that shows what was used.
+Each image gets a row: a `scene` whose layout is kept, an `identity` whose likeness is kept, and up to four references for outfits, objects and animals. Type what to keep from an image (`dog`, `face`, `jacket, jeans`) and the rest of it is hidden, or wire a mask. Every row has its own strength. Identity and reference rows also have keep fields, mask inputs and mask outputs.
 
-[Krea2 Compose guide](docs/compose.md) · example workflow: **Krea2 Compose** (see [Example workflows](#example-workflows))
+[Krea2 Compose guide](docs/compose.md) · [example workflow](example_workflows/Krea2%20Compose.json)
 
 ## Krea2 Edit Prep
 
@@ -29,7 +29,7 @@ Each image gets a row: a `scene` whose layout is kept, an `identity` whose liken
 
 Takes zero, one or two images: no image is text-to-image, one is a single-image edit, two put the subject of the second image into the scene of the first. Boosts, positions and masks set how closely each image is followed.
 
-[Krea2 Edit Prep guide](docs/edit-prep.md) · example workflow: **Krea2 Edit Prep** (see [Example workflows](#example-workflows))
+[Krea2 Edit Prep guide](docs/edit-prep.md) · [example workflow](example_workflows/Krea2%20Edit%20Prep.json)
 
 ## Install
 
@@ -63,10 +63,10 @@ The example workflows carry a note with every file name, folder and download pag
 
 ## Example workflows
 
-The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**:
+The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
 
-- **Krea2 Compose**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
-- **Krea2 Edit Prep**: a person from one photo seated on the chair of a stage scene.
+- **[Krea2 Compose](example_workflows/Krea2%20Compose.json)**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
+- **[Krea2 Edit Prep](example_workflows/Krea2%20Edit%20Prep.json)**: a person from one photo seated on the chair of a stage scene.
 
 Each has a note listing the models it uses, where they go and where to download them. ComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images the examples use are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`: copy them to `ComfyUI/input/` and press R, or pick your own in the Load Image nodes.
 
