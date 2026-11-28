@@ -141,7 +141,8 @@ function build(node) {
         root.append(line);
     }
     // With no SAM 3 checkpoint installed the keep fields can't work: dim them and say what is missing, on the node.
-    // Checked on every draw, because ComfyUI's refresh (R) swaps the checkpoint list without rebuilding the node.
+    // ComfyUI's refresh (R) swaps the checkpoint list without rebuilding the node, so this runs again on every
+    // draw in the classic view and from refreshComboInNodes below, which Nodes 2.0 needs: it never draws the node.
     const sam = widget("sam_checkpoint");
     const keeps = [...root.querySelectorAll(".keep")];
     const hints = keeps.map((keep) => keep.placeholder);
@@ -221,8 +222,23 @@ function placeMasks(node) {
     }
 }
 
+function composeNodes(graph, found = []) {
+    for (const node of graph?.nodes ?? []) {
+        if (node.ggSam) found.push(node);
+        if (node.subgraph) composeNodes(node.subgraph, found);
+    }
+    return found;
+}
+
 app.registerExtension({
     name: "gg.krea2.Compose",
+    // Called after a refresh has given the widgets their new lists. ComfyUI's own check for missing models follows
+    // it and can flag a node a moment later, so look again shortly after.
+    refreshComboInNodes() {
+        const check = () => composeNodes(app.rootGraph ?? app.graph).forEach((node) => node.ggSam());
+        check();
+        for (const delay of [300, 1500]) setTimeout(check, delay);
+    },
     beforeRegisterNodeDef(nodeType, nodeData) {
         if (nodeData.name !== "Krea2Compose") return;
         const created = nodeType.prototype.onNodeCreated;
