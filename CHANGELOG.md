@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.4.1)
+
+- Fixed: in the Nodes 2.0 view, making a Krea2 Compose node taller opened a gap between its rows and the prompt. Only the prompt grows now.
+
 ## 0.4.0 (2026-11-28)
 
 Adds Krea2 Compose; existing Krea2 Edit Prep workflows remain compatible.
