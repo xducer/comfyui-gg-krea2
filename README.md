@@ -8,6 +8,13 @@
 
 **Krea2 Compose (gg)** builds one picture from several images with different roles: a scene, a person to keep, and up to four references such as outfits, objects or animals. See [Krea2 Compose](#krea2-compose).
 
+| You want to | Use |
+| --- | --- |
+| edit one picture (remove, recolour, restyle, change an outfit) | Krea2 Edit Prep |
+| put a person into a scene and keep the scene's layout | Krea2 Edit Prep, or Krea2 Compose |
+| build a picture from several images: a place, a person, an outfit, objects, animals | Krea2 Compose |
+| use only part of an image (the dog, not its forest) | Krea2 Compose |
+
 ![The same scene and person through each route: both images put the person on the chair under the scene's spotlight; image only keeps the scene with a generic person; image_b only keeps the person in a plain studio; no image gives a generic text-to-image result.](assets/readme/routes.jpg)
 
 *One prompt and seed for all four: "the person from the second image sitting on the chair in the first image, blue backdrop"; the single-image routes reuse it to show what each route keeps. Krea 2 Turbo with the Identity Edit V2 and General Edit V2 LoRAs at 0.5 each, 9 steps, CFG 1, euler / normal, 832 × 1264, `rebalance` 0.7, other node settings at their defaults.*
@@ -33,6 +40,15 @@ git clone https://github.com/xducer/comfyui-gg-krea2.git
 ```
 
 Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Edit Prep (gg)** and **Krea2 Compose (gg)**.
+
+## Example workflows
+
+The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**:
+
+- **Krea2 Compose**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
+- **Krea2 Edit Prep**: a person from one photo seated on the chair of a stage scene.
+
+Each has a note listing the models it uses, where they go and where to download them. The images they load are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`; copy them to `ComfyUI/input/`, or pick your own in the Load Image nodes.
 
 ## Quick reference
 
@@ -205,6 +221,7 @@ Disconnect both images, mute or bypass their Load Image nodes, or set both boost
 - `negative`: **zero** for CFG 1 (Turbo, the negative isn't evaluated). **grounded** for CFG above 1 (e.g. the Raw model at CFG ~3): an empty prompt on the same images, the trained unconditional. It costs one extra encoder pass.
 - `grounding_px`: caps the longest side of each image shown to the text encoder (smaller images are not enlarged; 0 = native size). Lower follows the instruction more, higher keeps identity better; 1024 suits people.
 - `fit_mode`: keep `fit`; `crop (legacy)` is for older weights, and masks drift more with it.
+- Scene proportions: an `aligned` image whose shape differs from the output only covers part of the picture, and the rest is invented, often from the other image. Crop or resize the scene to the output's proportions first. (Krea2 Compose does this itself with `scene_fit` on **crop to fill**.)
 - Generate at about 2 MP or less; larger outputs can bleed content from the images or duplicate subjects.
 
 ## What's new

@@ -24,7 +24,7 @@ Any node that outputs a mask works: a painted mask, Mask by Touch, or the keep f
 
 - `identity_mask`: mask the head. The node keeps the box around it, grown to head and shoulders, with everything inside it; a head alone gives a weaker likeness. On a character sheet this picks the portrait.
 - `reference_N_mask`: only the masked part is used; the rest is hidden. Mask the clothes when someone else wears them, or that person replaces the identity.
-- An empty mask means the whole image.
+- An empty mask means the whole image. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
 
 ## Keep fields (SAM 3)
 

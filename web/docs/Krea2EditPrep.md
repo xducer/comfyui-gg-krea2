@@ -23,6 +23,7 @@ Turns zero, one or two images into `model`, `positive` and `negative` for a KSam
 - **negative**: *zero* at CFG 1 (Turbo); *grounded* at CFG above 1 (Raw). Raw at CFG ~3 follows the prompt more closely when a reference's pose competes with it.
 - **rebalance**: per-layer weights; multiplier about 0.7–0.8 with the V2 LoRAs, 1.0 with V1.2 or no edit LoRA.
 - **fit_mode**: keep `fit`.
+- **Scene shape**: an aligned image shaped differently from the output covers only part of the picture; the rest is invented. Crop it to the output's proportions first.
 
 ## Edit LoRAs
 

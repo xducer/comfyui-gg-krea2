@@ -11,7 +11,8 @@
   - `start_latent` and a `latent` output: start sampling from one of the images, at the size of the connected latent.
   - `enable_node` set to disabled makes the node plain text-to-image without rewiring; it takes a wire, so one boolean can switch a workflow.
   - The negative is an empty prompt on the same images, so it works at any CFG (Krea 2 Raw at CFG 3 to 4) without a setting.
-- README: the Identity Edit V1.2 LoRA is named next to the V2 LoRAs where both work, including its license.
+- Example workflows for both nodes in the Templates browser, with their input images and a note on the models they need.
+- README: which node to use for what; the Identity Edit V1.2 LoRA is named next to the V2 LoRAs where both work, including its license.
 
 ## 0.3.1 (2026-10-30)
 
