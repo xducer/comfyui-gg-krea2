@@ -140,7 +140,7 @@
     270
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "inputs": [
     {
@@ -669,7 +669,7 @@
     260
    ],
    "flags": {},
-   "order": 12,
+   "order": 11,
    "mode": 0,
    "inputs": [
     {
@@ -1143,7 +1143,7 @@
    ],
    "size": [
     550,
-    590
+    670
    ],
    "flags": {},
    "order": 4,
@@ -1159,10 +1159,10 @@
     }
    },
    "widgets_values": [
-    "# Workflow for **Krea2 Compose** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nThe workflow looks for both in a `Flux_Krea2` subfolder. Put them there, or anywhere under `ComfyUI/models/loras/` and reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\n## 5. SAM 3.1 (optional)\n\nOnly needed for the keep fields, where you type what to keep from an image (`dog`, `face`). Without it the node says so and everything else works.\n\n* **File:** `sam3.1_multiplex_fp16.safetensors`\n* **Folder:** `ComfyUI/models/checkpoints/`\n* **Download page:** [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example images\n\nThe images this workflow loads are in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy them to `ComfyUI/input/`, or choose your own pictures in the Load Image nodes.\n"
+    "# Workflow for **Krea2 Compose** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nThe workflow looks for both in a `Flux_Krea2` subfolder. Put them there, or anywhere under `ComfyUI/models/loras/` and reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\n## 5. SAM 3.1 (optional)\n\nOnly needed for the keep fields, where you type what to keep from an image (`dog`, `face`). Without it the node says so and everything else works.\n\n* **File:** `sam3.1_multiplex_fp16.safetensors`\n* **Folder:** `ComfyUI/models/checkpoints/`\n* **Download page:** [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example images\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images this workflow uses are in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy them to `ComfyUI/input/` and press R, or choose your own pictures in the Load Image nodes.\n"
    ],
    "widgets_values_named": {
-    "text": "# Workflow for **Krea2 Compose** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nThe workflow looks for both in a `Flux_Krea2` subfolder. Put them there, or anywhere under `ComfyUI/models/loras/` and reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\n## 5. SAM 3.1 (optional)\n\nOnly needed for the keep fields, where you type what to keep from an image (`dog`, `face`). Without it the node says so and everything else works.\n\n* **File:** `sam3.1_multiplex_fp16.safetensors`\n* **Folder:** `ComfyUI/models/checkpoints/`\n* **Download page:** [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors)\n\nRestart ComfyUI after adding files."
+    "text": "# Workflow for **Krea2 Compose** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nThe workflow looks for both in a `Flux_Krea2` subfolder. Put them there, or anywhere under `ComfyUI/models/loras/` and reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\n## 5. SAM 3.1 (optional)\n\nOnly needed for the keep fields, where you type what to keep from an image (`dog`, `face`). Without it the node says so and everything else works.\n\n* **File:** `sam3.1_multiplex_fp16.safetensors`\n* **Folder:** `ComfyUI/models/checkpoints/`\n* **Download page:** [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example images\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images this workflow uses are in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy them to `ComfyUI/input/` and press R, or choose your own pictures in the Load Image nodes.\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -1496,10 +1496,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 1,
+   "scale": 1.3310000000000006,
    "offset": [
-    1306.7108515613945,
-    218.42545701547363
+    1476.9288011550009,
+    -108.45064434372324
    ]
   }
  },

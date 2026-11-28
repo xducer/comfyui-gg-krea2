@@ -48,7 +48,7 @@ The pack comes with one ready workflow per node. In ComfyUI open **Templates** a
 - **Krea2 Compose**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
 - **Krea2 Edit Prep**: a person from one photo seated on the chair of a stage scene.
 
-Each has a note listing the models it uses, where they go and where to download them. The images they load are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`; copy them to `ComfyUI/input/`, or pick your own in the Load Image nodes.
+Each has a note listing the models it uses, where they go and where to download them. ComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images the examples use are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`: copy them to `ComfyUI/input/` and press R, or pick your own in the Load Image nodes.
 
 ## Quick reference
 
