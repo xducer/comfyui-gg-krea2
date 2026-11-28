@@ -16,12 +16,14 @@ const ROWS = [
 const HEIGHT = ROWS.reduce((sum, row) => sum + row.lines, 0) * LINE;
 
 const style = document.createElement("style");
+// In the classic view ComfyUI puts DOM widgets in one overlay, [data-testid="dom-widgets"], and the rows lie over the
+// socket lines, beside the socket labels. In Nodes 2.0 the same element sits inside the node's widget list, away from
+// the sockets, so each row shows its own label there. Styling by ancestor follows a switch between the two views.
+const CLASSIC = '[data-testid="dom-widgets"] .gg-krea2-rows';
 style.textContent = `
-.gg-krea2-rows { box-sizing: border-box; padding-left: ${LABELS}px; font-size: 11px; overflow: hidden; }
-/* The rows lie over the socket lines. Only the fields take the pointer, so sockets and their wires stay the canvas's. */
-.gg-krea2-rows, :has(> .gg-krea2-rows) { pointer-events: none !important; }
-.gg-krea2-rows input, .gg-krea2-rows select, .gg-krea2-rows .strength { pointer-events: auto; }
-.gg-krea2-rows .row { display: flex; gap: 4px; align-items: flex-start; box-sizing: border-box; padding-top: 1px; }
+.gg-krea2-rows { box-sizing: border-box; font-size: 11px; overflow: hidden; }
+.gg-krea2-rows .row { display: flex; gap: 4px; align-items: center; box-sizing: border-box; height: ${LINE + 6}px; }
+.gg-krea2-rows .label { flex: none; width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--descrip-text); }
 .gg-krea2-rows input, .gg-krea2-rows select, .gg-krea2-rows .strength { box-sizing: border-box; height: ${LINE - 2}px; min-width: 0; padding: 0 5px; font: inherit;
     color: var(--input-text); background: var(--comfy-input-bg); border: 1px solid var(--border-color); border-radius: 4px; outline: none; }
 .gg-krea2-rows input:focus, .gg-krea2-rows select:focus { border-color: var(--input-text); }
@@ -31,8 +33,15 @@ style.textContent = `
 .gg-krea2-rows .keep::placeholder { color: var(--descrip-text); opacity: 0.6; }
 .gg-krea2-rows.off { opacity: 0.35; }
 .gg-krea2-rows.no-sam .keep { opacity: 0.45; }
-.gg-krea2-rows .hint { box-sizing: border-box; height: ${LINE}px; line-height: ${LINE}px; margin-left: ${10 - LABELS}px; padding-right: 8px;
+.gg-krea2-rows .hint { box-sizing: border-box; height: ${LINE}px; line-height: ${LINE}px; padding-right: 8px;
     color: var(--input-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+${CLASSIC} { padding-left: ${LABELS}px; }
+/* Only the fields take the pointer there, so the sockets and wires under the rows stay the canvas's. */
+${CLASSIC}, [data-testid="dom-widgets"] :has(> .gg-krea2-rows) { pointer-events: none !important; }
+${CLASSIC} input, ${CLASSIC} select, ${CLASSIC} .strength { pointer-events: auto; }
+${CLASSIC} .label { display: none; }
+${CLASSIC} .row { align-items: flex-start; height: calc(var(--lines) * ${LINE}px); padding-top: 1px; padding-right: var(--right); }
+${CLASSIC} .hint { margin-left: ${10 - LABELS}px; }
 `;
 document.head.append(style);
 
@@ -119,8 +128,9 @@ function build(node) {
     const hasMasks = node.outputs?.some((output) => output.name === "identity_mask");
     for (const row of ROWS) {
         const line = element("div", { className: "row" });
-        line.style.height = `${row.lines * LINE}px`;
-        line.style.paddingRight = `${hasMasks ? MASKS : 8}px`;
+        line.style.setProperty("--lines", row.lines);
+        line.style.setProperty("--right", `${hasMasks ? MASKS : 8}px`);
+        line.append(element("span", { className: "label", textContent: row.input }));
         if (row.keep) line.append(field(row.keep, element("input", { className: "keep", type: "text", placeholder: row.hint })) ?? "");
         if (row.choice) {
             const select = element("select");
@@ -168,7 +178,8 @@ function build(node) {
         node.graph?.setDirtyCanvas(true, true);
     };
     node.ggSam();
-    const height = () => HEIGHT + (noSam ? LINE : 0);
+    // Nodes 2.0 shows one line per row; the classic rows are as tall as their socket lines.
+    const height = () => (LiteGraph.vueNodesMode ? ROWS.length * (LINE + 6) : HEIGHT) + (noSam ? LINE : 0);
     const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: height, getMaxHeight: height });
     rows.serialize = false;
     // ComfyUI sizes a DOM widget from widget.width, else from the node's rendered width, which is the larger of
@@ -217,8 +228,6 @@ app.registerExtension({
         const created = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             created?.apply(this, arguments);
-            // Nodes 2.0 draws its own layout; the plain widgets stay there.
-            if (LiteGraph.vueNodesMode) return;
             build(this);
             this.setSize([Math.max(this.size[0], LABELS + 230), this.computeSize()[1]]);
         };
