@@ -30,6 +30,9 @@ style.textContent = `
 .gg-krea2-rows div.strength { line-height: ${LINE - 4}px; cursor: ew-resize; user-select: none; touch-action: none; }
 .gg-krea2-rows .keep::placeholder { color: var(--descrip-text); opacity: 0.6; }
 .gg-krea2-rows.off { opacity: 0.35; }
+.gg-krea2-rows.no-sam .keep { opacity: 0.45; }
+.gg-krea2-rows .hint { box-sizing: border-box; height: ${LINE}px; line-height: ${LINE}px; margin-left: ${10 - LABELS}px; padding-right: 8px;
+    color: var(--input-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `;
 document.head.append(style);
 
@@ -123,7 +126,35 @@ function build(node) {
         if (row.strength) line.append(strength(row.strength) ?? "");
         root.append(line);
     }
-    const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: () => HEIGHT, getMaxHeight: () => HEIGHT });
+    // With no SAM 3 checkpoint installed the keep fields can't work: dim them and say what is missing, on the node.
+    // Checked on every draw, because ComfyUI's refresh (R) swaps the checkpoint list without rebuilding the node.
+    const sam = widget("sam_checkpoint");
+    const keeps = [...root.querySelectorAll(".keep")];
+    const hints = keeps.map((keep) => keep.placeholder);
+    // Below the last socket line, so it can use the node's full width.
+    const hint = element("div", { className: "hint", textContent: "keep fields need a SAM 3 checkpoint in models/checkpoints",
+                                  title: "Download sam3.1_multiplex_fp16.safetensors (see the node's help) into ComfyUI/models/checkpoints, then press R or restart ComfyUI" });
+    root.append(hint);
+    let noSam = null, list = null;
+    node.ggSam = (loaded) => {
+        const values = sam?.options?.values;
+        const now = values && `${values.length}|${values[0]}`;
+        if (!values || (now === list && !loaded)) return;
+        list = now;
+        // A saved name that isn't in this install's list (another install's folder, or "(not installed)" where a
+        // file now is) shows what this install will use.
+        if (values.length && !values.includes(sam.value)) sam.value = values[0];
+        const missing = values.some((value) => value.endsWith("(not installed)"));
+        if (missing === noSam) return;
+        noSam = missing;
+        root.classList.toggle("no-sam", noSam);
+        hint.style.display = noSam ? "" : "none";
+        keeps.forEach((keep, i) => { keep.placeholder = noSam ? "needs a SAM 3 checkpoint" : hints[i]; });
+        node.graph?.setDirtyCanvas(true, true);
+    };
+    node.ggSam();
+    const height = () => HEIGHT + (noSam ? LINE : 0);
+    const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: height, getMaxHeight: height });
     rows.serialize = false;
     // ComfyUI sizes a DOM widget from widget.width, else from the node's rendered width, which is the larger of
     // node.size and a measured content size and so can be wider than the body the canvas draws. The rows must
@@ -142,7 +173,7 @@ function build(node) {
         };
         syncs.push(() => root.classList.toggle("off", !use.value));
     }
-    node.ggSync = () => syncs.forEach((sync) => sync());
+    node.ggSync = () => { syncs.forEach((sync) => sync()); node.ggSam(true); };
     node.ggSync();
 }
 
@@ -186,7 +217,9 @@ app.registerExtension({
         const drawn = nodeType.prototype.onDrawForeground;
         nodeType.prototype.onDrawForeground = function () {
             drawn?.apply(this, arguments);
-            if (this.ggSync && !this.flags?.collapsed) placeMasks(this);
+            if (!this.ggSync) return;
+            this.ggSam();
+            if (!this.flags?.collapsed) placeMasks(this);
         };
     },
 });

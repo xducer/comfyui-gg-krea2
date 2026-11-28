@@ -16,6 +16,7 @@ POSITIONS = ["aligned (trained)", "beside (right of target)", "bag of features"]
 USES = ["grounding + pixels", "grounding only", "pixels only"]
 SCENE_FITS = ["crop to fill", "fit inside"]
 SAM_CHECKPOINT = "sam3.1_multiplex_fp16.safetensors"
+SAM_MISSING = f"{SAM_CHECKPOINT} (not installed)"
 START_LATENTS = ["input latent", "scene", "identity", "reference_1", "reference_2", "reference_3", "reference_4"]
 # Default per-layer weights of Conditioning Krea2 Rebalance by nova452
 # (https://github.com/nova452/ComfyUI-ConditioningKrea2Rebalance, Apache-2.0).
@@ -170,8 +171,13 @@ def keep_mask(image, mask, keep, sam_checkpoint, sam):
     if not sam:
         path = folder_paths.get_full_path("checkpoints", sam_checkpoint)
         if path is None:
-            raise ValueError(f'Krea2 Compose: keeping "{keep}" needs the SAM 3 checkpoint {sam_checkpoint} in '
-                             'ComfyUI/models/checkpoints. Install it, pick another sam_checkpoint, wire a mask, or clear the field.')
+            # A workflow saved elsewhere can name a file or folder this install doesn't have: any SAM 3 checkpoint will do.
+            installed = [name for name in folder_paths.get_filename_list("checkpoints") if "sam3" in name.lower()]
+            if not installed:
+                raise ValueError("Krea2 Compose: the keep fields need a SAM 3 checkpoint and none is installed. Download "
+                                 f"{SAM_CHECKPOINT} from huggingface.co/Comfy-Org/sam3.1 (folder checkpoints) into "
+                                 "ComfyUI/models/checkpoints and restart ComfyUI, or clear the keep fields.")
+            path = folder_paths.get_full_path("checkpoints", installed[0])
         sam.extend(comfy.sd.load_checkpoint_guess_config(path, output_vae=False,
                                                          embedding_directory=folder_paths.get_folder_paths("embeddings"))[:2])
     sam_model, sam_clip = sam
@@ -231,10 +237,10 @@ class Krea2Compose:
         optional["scene_fit"] = (SCENE_FITS, {"default": SCENE_FITS[0],
                                               "tooltip": "crop to fill = the scene is cropped to the picture's shape and covers it; "
                                                          "fit inside = the whole scene is kept and the model invents the rest"})
-        # SAM 3 files first; the default is listed even when it is not installed, so the node says what it needs.
+        # SAM 3 files first; with none installed the first entry says so, and web/compose.js shows what to download.
         checkpoints = sorted(folder_paths.get_filename_list("checkpoints"), key=lambda name: "sam3" not in name.lower())
         if not checkpoints or "sam3" not in checkpoints[0].lower():
-            checkpoints.insert(0, SAM_CHECKPOINT)
+            checkpoints.insert(0, SAM_MISSING)
         optional["sam_checkpoint"] = (checkpoints, {"tooltip": "the SAM 3 checkpoint the keep fields use, from models/checkpoints; "
                                                                "loaded only when a keep field is filled in"})
         optional["enable_node"] = ("BOOLEAN", {"default": True, "label_on": "enabled", "label_off": "disabled",
@@ -272,6 +278,13 @@ class Krea2Compose:
                        + ("for the sampler's latent_image: the connected latent, or the image chosen under start_latent",))
     FUNCTION = "prep"
     CATEGORY = "krea2/gg"
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, sam_checkpoint):
+        # Naming sam_checkpoint here skips ComfyUI's check that it is in the list. A saved workflow may name a file this
+        # install lacks; it only matters with a keep text, and prep then uses another SAM 3 file or says what to download.
+        return True
+
     DESCRIPTION = ("Prepares model and conditioning for KSampler from an identity image, a scene and up to four "
                    "references (outfits, objects, animals), each with an optional mask. Every image is optional.")
 

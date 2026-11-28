@@ -28,7 +28,7 @@ Any node that outputs a mask works: a painted mask, Mask by Touch, or the keep f
 
 ## Keep fields (SAM 3)
 
-Instead of wiring a mask, type what to keep: `dog`, `head`, or several things like `jacket, jeans, boots`. The node finds them with the SAM 3 checkpoint chosen under **sam_checkpoint**; put `sam3.1_multiplex_fp16.safetensors` (from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1), folder `checkpoints`) in `ComfyUI/models/checkpoints` (ComfyUI 0.20 or newer). SAM takes the best match for each name; `face:4` takes up to four. A painted mask wins over the text. If SAM finds nothing, the whole image is used and the console says so. The checkpoint is only loaded when a keep field is filled in.
+Instead of wiring a mask, type what to keep: `dog`, `head`, or several things like `jacket, jeans, boots`. The node finds them with the SAM 3 checkpoint chosen under **sam_checkpoint**; put `sam3.1_multiplex_fp16.safetensors` (from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1), folder `checkpoints`) in `ComfyUI/models/checkpoints` and restart ComfyUI (0.20 or newer). Without one, the node says so under its rows and the keep fields are dimmed; everything else works. A workflow that names a SAM file you don't have uses the SAM 3 file you do have. SAM takes the best match for each name; `face:4` takes up to four. A painted mask wins over the text. If SAM finds nothing, the whole image is used and the console says so. The checkpoint is only loaded when a keep field is filled in.
 
 ## Controls
 

@@ -42,9 +42,9 @@ Each node has a built-in quick reference: select it and click the info button in
 
 Builds one picture from several images. Each image has a role, and a row on the node:
 
-![A ComfyUI workflow around Krea2 Compose: five Load Image nodes (a woman's face, a man's face, a dog in a forest, a white sofa in an ice landscape and a penthouse interior) feed the scene, identity and reference rows, with the keep fields set to face, dog, sofa and man. Two Preview Mask nodes show the dog and the sofa cut out in white. The result shows the woman and the man sitting on the white sofa in the penthouse with the dog between them.](assets/readme/compose.png)
+![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with braided pigtails, a grey-haired man, a dog with a red scarf, a white fluffy sofa in an ice landscape, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, sofa, man, and pajamas, t-shirt. Three Preview Mask nodes show the dog, the sofa and the clothes cut out in white. The result shows the woman, wearing the t-shirt and pajamas, and the man on the white sofa in the penthouse, with the dog in front of them.](assets/readme/compose.png)
 
-*Five images, one picture: the penthouse as `scene`, the woman as `identity`, and the dog, sofa and man as references, each cut down to the part named in its keep field. The two previews are the masks the node used for the dog and the sofa.*
+*Six images, one picture: the room as `scene`, the woman as `identity`, and the dog, sofa, man and outfit as references, each cut down to the part named in its keep field. The three previews are the masks the node used for the dog, the sofa and the clothes. 8 steps, CFG 1, 1248 × 832, `rebalance` 1.25. All input images were generated.*
 
 | Row | Use it for | What happens |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Every image is optional. It outputs `model`, `positive` and `negative` like Krea
 - **enable_node**: disable it for plain text-to-image without rewiring. The images are ignored, the model passes through unchanged and the prompt is encoded as text only.
 - **Mask outputs**: the green output on a row is the mask used for that image. White is the area kept; all white means everything is kept.
 
-The keep fields use ComfyUI's built-in SAM 3 (ComfyUI 0.20 or newer). Put `sam3.1_multiplex_fp16.safetensors` from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) (folder `checkpoints`) in `ComfyUI/models/checkpoints` and pick it under `sam_checkpoint`. It is loaded only when a keep field is filled in.
+The keep fields use ComfyUI's built-in SAM 3 (ComfyUI 0.20 or newer). Put `sam3.1_multiplex_fp16.safetensors` from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) (folder `checkpoints`) in `ComfyUI/models/checkpoints` restart ComfyUI and pick it under `sam_checkpoint`. It is loaded only when a keep field is filled in. Without it the node says so under its rows and the keep fields are dimmed; everything else works.
 
 The node's help panel has the same reference. The rest of this README is about Krea2 Edit Prep.
 
