@@ -6,6 +6,8 @@
 
 **Krea2 Edit Prep (gg)** turns zero, one or two reference images into a ready `model`, `positive` and `negative` for a KSampler, for Krea 2. It grounds the prompt on the images and adds them to the model as references itself, so no other edit nodes are needed.
 
+**Krea2 Compose (gg)** builds one picture from several images with different roles: a scene, a person to keep, and up to four references such as outfits, objects or animals. See [Krea2 Compose](#krea2-compose).
+
 ![The same scene and person through each route: both images put the person on the chair under the scene's spotlight; image only keeps the scene with a generic person; image_b only keeps the person in a plain studio; no image gives a generic text-to-image result.](assets/readme/routes.jpg)
 
 *One prompt and seed for all four: "the person from the second image sitting on the chair in the first image, blue backdrop"; the single-image routes reuse it to show what each route keeps. Krea 2 Turbo with the Identity Edit V2 and General Edit V2 LoRAs at 0.5 each, 9 steps, CFG 1, euler / normal, 832 × 1264, `rebalance` 0.7, other node settings at their defaults.*
@@ -30,15 +32,19 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/xducer/comfyui-gg-krea2.git
 ```
 
-Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Edit Prep (gg)** and **Krea2 Edit Prep V2 (gg)**.
+Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Edit Prep (gg)** and **Krea2 Compose (gg)**.
 
 ## Quick reference
 
-The node has a built-in quick reference: select it and click the info button in the toolbar above it, or open it from the node library. It covers six common setups (which image goes where, which settings), one line per control, and what the V1.2 and V2 edit LoRAs do differently. This README has the details and examples.
+Each node has a built-in quick reference: select it and click the info button in the toolbar above it, or open it from the node library. For Krea2 Edit Prep it covers six common setups (which image goes where, which settings), one line per control, and what the V1.2 and V2 edit LoRAs do differently. This README has the details and examples.
 
-## Krea2 Edit Prep V2
+## Krea2 Compose
 
-A second node for scenes built from several images. Each image has a role, and a row on the node:
+Builds one picture from several images. Each image has a role, and a row on the node:
+
+![A ComfyUI workflow around Krea2 Compose: five Load Image nodes (a woman's face, a man's face, a dog in a forest, a white sofa in an ice landscape and a penthouse interior) feed the scene, identity and reference rows, with the keep fields set to face, dog, sofa and man. Two Preview Mask nodes show the dog and the sofa cut out in white. The result shows the woman and the man sitting on the white sofa in the penthouse with the dog between them.](assets/readme/compose.png)
+
+*Five images, one picture: the penthouse as `scene`, the woman as `identity`, and the dog, sofa and man as references, each cut down to the part named in its keep field. The two previews are the masks the node used for the dog and the sofa.*
 
 | Row | Use it for | What happens |
 | --- | --- | --- |
@@ -46,7 +52,7 @@ A second node for scenes built from several images. Each image has a role, and a
 | `identity` | the person to keep | the likeness is kept, the pose is free |
 | `reference_1` to `reference_4` | outfits, objects, animals | described to the model; their layout is free |
 
-Every image is optional. It outputs `model`, `positive` and `negative` like Krea2 Edit Prep, plus the masks it used. The negative is an empty prompt on the same images, so it works at any CFG, including Krea 2 Raw at CFG 3 to 4.
+Every image is optional. It outputs `model`, `positive` and `negative` like Krea2 Edit Prep, plus a `latent` and the masks it used. Connect an Empty Latent of the size you want to the `latent` input, and the node's `latent` output to the KSampler's `latent_image`. The negative is an empty prompt on the same images, so it works at any CFG, including Krea 2 Raw at CFG 3 to 4.
 
 - **Keep field**: type what to keep from an image, such as `dog`, `bottle` or `jacket, jeans, boots`, and the rest of that image is hidden, so a dog photo doesn't bring its forest along. For the identity, `head` picks the portrait on a character sheet; the node keeps the head and shoulders around it. A mask wired to the row's mask input does the same and wins over the text.
 - **Outfits worn by someone else**: keep only the clothes. A reference that shows another person's head replaces the identity.

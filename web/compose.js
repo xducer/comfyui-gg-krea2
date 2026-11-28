@@ -1,6 +1,6 @@
 import { app } from "../../scripts/app.js";
 
-// Krea2 Edit Prep V2: each image's keep text and strength sit on that image's row, beside its sockets,
+// Krea2 Compose: each image's keep text and strength sit on that image's row, beside its sockets,
 // instead of in the widget list below. The values stay in the node's own (hidden) widgets.
 const LINE = LiteGraph.NODE_SLOT_HEIGHT;
 const LABELS = 138;  // room for the socket labels on the left
@@ -17,7 +17,7 @@ const HEIGHT = ROWS.reduce((sum, row) => sum + row.lines, 0) * LINE;
 
 const style = document.createElement("style");
 style.textContent = `
-.gg-krea2-rows { box-sizing: border-box; padding-left: ${LABELS}px; font-size: 11px; }
+.gg-krea2-rows { box-sizing: border-box; padding-left: ${LABELS}px; font-size: 11px; overflow: hidden; }
 /* The rows lie over the socket lines. Only the fields take the pointer, so sockets and their wires stay the canvas's. */
 .gg-krea2-rows, :has(> .gg-krea2-rows) { pointer-events: none !important; }
 .gg-krea2-rows input, .gg-krea2-rows select, .gg-krea2-rows .strength { pointer-events: auto; }
@@ -47,6 +47,8 @@ function build(node) {
         if (!w) return null;
         w.hidden = true;
         el.title = w.tooltip ?? w.options?.tooltip ?? "";
+        // A text field also writes on every keystroke: Ctrl+Enter queues before the field loses focus.
+        if (el.tagName === "INPUT") el.oninput = () => { w.value = parse(el.value); };
         el.onchange = () => {
             w.value = parse(el.value);
             el.value = w.value;
@@ -123,6 +125,10 @@ function build(node) {
     }
     const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: () => HEIGHT, getMaxHeight: () => HEIGHT });
     rows.serialize = false;
+    // ComfyUI sizes a DOM widget from widget.width, else from the node's rendered width, which is the larger of
+    // node.size and a measured content size and so can be wider than the body the canvas draws. The rows must
+    // match the sockets, which sit at node.size.
+    Object.defineProperty(rows, "width", { get: () => node.size[0], configurable: true });
     // First in the list, so it starts right under the four plain sockets and the remaining widgets follow it.
     node.widgets.unshift(node.widgets.pop());
     node.widgets_start_y = FIRST * LINE + 4;
@@ -159,9 +165,9 @@ function placeMasks(node) {
 }
 
 app.registerExtension({
-    name: "gg.krea2.EditPrepV2",
+    name: "gg.krea2.Compose",
     beforeRegisterNodeDef(nodeType, nodeData) {
-        if (nodeData.name !== "Krea2EditPrepV2") return;
+        if (nodeData.name !== "Krea2Compose") return;
         const created = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             created?.apply(this, arguments);
@@ -169,18 +175,18 @@ app.registerExtension({
             if (LiteGraph.vueNodesMode) return;
             build(this);
             this.setSize([Math.max(this.size[0], LABELS + 230), this.computeSize()[1]]);
-            placeMasks(this);
         };
         const configured = nodeType.prototype.onConfigure;
         nodeType.prototype.onConfigure = function () {
             configured?.apply(this, arguments);
             this.ggSync?.();
-            if (this.ggSync) placeMasks(this);
         };
-        const resized = nodeType.prototype.onResize;
-        nodeType.prototype.onResize = function () {
-            resized?.apply(this, arguments);
-            if (this.ggSync) placeMasks(this);
+        // Placed on every draw, not on resize: a width set without a resize event (loading, another extension) would
+        // leave the sockets where the old edge was.
+        const drawn = nodeType.prototype.onDrawForeground;
+        nodeType.prototype.onDrawForeground = function () {
+            drawn?.apply(this, arguments);
+            if (this.ggSync && !this.flags?.collapsed) placeMasks(this);
         };
     },
 });

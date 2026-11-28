@@ -125,10 +125,13 @@ def mask_box(image, mask):
     # Load Image's MASK is empty when nothing is painted; that means the whole image.
     if mask is None:
         return None
-    mask = mask.reshape(-1, mask.shape[-2], mask.shape[-1])[:1]
+    # A batch of images with a mask each shares one box, the one that holds every mask: the crops must be one size.
+    mask = mask.reshape(-1, mask.shape[-2], mask.shape[-1])
+    if mask.shape[0] != image.shape[0]:
+        mask = mask[:1]
     if mask.shape[-2:] != image.shape[1:3]:
         mask = F.interpolate(mask[None], size=image.shape[1:3], mode="bilinear")[0]
-    ys, xs = torch.nonzero(mask[0] > 0.5, as_tuple=True)
+    ys, xs = torch.nonzero(mask.amax(0) > 0.5, as_tuple=True)
     if ys.numel() == 0:
         return None
     return mask, int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
@@ -167,7 +170,7 @@ def keep_mask(image, mask, keep, sam_checkpoint, sam):
     if not sam:
         path = folder_paths.get_full_path("checkpoints", sam_checkpoint)
         if path is None:
-            raise ValueError(f'Krea2 Edit Prep V2: keeping "{keep}" needs the SAM 3 checkpoint {sam_checkpoint} in '
+            raise ValueError(f'Krea2 Compose: keeping "{keep}" needs the SAM 3 checkpoint {sam_checkpoint} in '
                              'ComfyUI/models/checkpoints. Install it, pick another sam_checkpoint, wire a mask, or clear the field.')
         sam.extend(comfy.sd.load_checkpoint_guess_config(path, output_vae=False,
                                                          embedding_directory=folder_paths.get_folder_paths("embeddings"))[:2])
@@ -175,7 +178,7 @@ def keep_mask(image, mask, keep, sam_checkpoint, sam):
     conditioning = sam_clip.encode_from_tokens_scheduled(sam_clip.tokenize(keep))
     mask = nodes.NODE_CLASS_MAPPINGS["SAM3_Detect"].execute(sam_model, image, conditioning=conditioning).result[0]
     if not mask.any():
-        logging.warning(f'Krea2 Edit Prep V2: SAM found no "{keep}"; using the whole image.')
+        logging.warning(f'Krea2 Compose: SAM found no "{keep}"; using the whole image.')
     return mask
 
 
@@ -207,7 +210,7 @@ def image_latent(image, vae, latent):
     return {"samples": comfy.utils.repeat_to_batch_size(samples, latent["samples"].shape[0])}
 
 
-class Krea2EditPrepV2:
+class Krea2Compose:
     @classmethod
     def INPUT_TYPES(cls):
         optional = {
@@ -249,7 +252,8 @@ class Krea2EditPrepV2:
                 "model": ("MODEL", {"tooltip": "Krea 2 with an edit LoRA (identity or general) applied"}),
                 "clip": ("CLIP",),
                 "vae": ("VAE",),
-                "latent": ("LATENT", {"tooltip": "the same latent you feed KSampler.latent_image"}),
+                "latent": ("LATENT", {"tooltip": "sets the picture's size, usually an Empty Latent. Connect this node's latent "
+                                                 "output, not this latent, to the sampler's latent_image"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
                 "identity_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
                                                 "tooltip": "fidelity to the identity image; 0 = described to the model, not shown"}),
@@ -316,7 +320,7 @@ class Krea2EditPrepV2:
                                    last_position, first_position)
         return (model, positive, negative, *used, latent)
 
-NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2EditPrepV2": Krea2EditPrepV2}
-NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2EditPrepV2": "Krea2 Edit Prep V2 (gg)"}
+NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2Compose": Krea2Compose}
+NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2Compose": "Krea2 Compose (gg)"}
 # web/docs/<node id>.md is the node help page in the ComfyUI frontend.
 WEB_DIRECTORY = "./web"

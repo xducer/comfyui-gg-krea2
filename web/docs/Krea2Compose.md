@@ -1,6 +1,6 @@
-# Krea2 Edit Prep V2 (gg)
+# Krea2 Compose (gg)
 
-Turns an identity image, a scene and up to four references into `model`, `positive` and `negative` for a KSampler. Every image is optional. Connect the same `latent` to the KSampler. Apply the edit LoRAs before this node.
+Turns an identity image, a scene and up to four references into `model`, `positive` and `negative` for a KSampler. Every image is optional. Connect an Empty Latent of the size you want to `latent`, and this node's `latent` output to the KSampler's `latent_image`. Apply the edit LoRAs before this node.
 
 ## Inputs
 
@@ -9,6 +9,10 @@ Turns an identity image, a scene and up to four references into `model`, `positi
 | `scene` | the place | described and shown aligned with the picture, so its layout is kept |
 | `identity` | the person to keep | described to the model and shown beside the picture, so the likeness is kept and the pose is free |
 | `reference_1` to `reference_4` | outfits, objects, animals | described only; their layout is free |
+
+## Naming images in the prompt
+
+"The first image", "the second image" count the connected images in this order: scene, identity, then the references by number. An image that isn't connected, or a reference at strength 0, is not counted.
 
 ## Mask outputs
 
@@ -24,7 +28,7 @@ Any node that outputs a mask works: a painted mask, Mask by Touch, or the keep f
 
 ## Keep fields (SAM 3)
 
-Instead of wiring a mask, type what to keep: `dog`, `head`, or several things like `jacket, jeans, boots`. The node finds them with the SAM 3 checkpoint chosen under **sam_checkpoint**; put `sam3.1_multiplex_fp16.safetensors` (from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1), folder `checkpoints`) in `ComfyUI/models/checkpoints` (ComfyUI 0.20 or newer). SAM takes the best match for each name; `face:4` takes up to four. A painted mask wins over the text. The checkpoint is only loaded when a keep field is filled in.
+Instead of wiring a mask, type what to keep: `dog`, `head`, or several things like `jacket, jeans, boots`. The node finds them with the SAM 3 checkpoint chosen under **sam_checkpoint**; put `sam3.1_multiplex_fp16.safetensors` (from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1), folder `checkpoints`) in `ComfyUI/models/checkpoints` (ComfyUI 0.20 or newer). SAM takes the best match for each name; `face:4` takes up to four. A painted mask wins over the text. If SAM finds nothing, the whole image is used and the console says so. The checkpoint is only loaded when a keep field is filled in.
 
 ## Controls
 
@@ -34,7 +38,7 @@ Instead of wiring a mask, type what to keep: `dog`, `head`, or several things li
 - **scene_fit**: *crop to fill* crops the scene to the picture's shape so it covers the whole picture. *fit inside* keeps the whole scene; where it doesn't reach, the model invents the rest, often from the references.
 - **grounding_px**: the longest side the text encoder sees of each image.
 - **rebalance**: 0 is off. Any other value applies Conditioning Krea2 Rebalance's default per-layer weights times that value to `positive` and `negative`; about 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.
-- **start_latent**: what the `latent` output holds. *input latent* passes on whatever is connected to the `latent` input, usually an empty latent. Choosing an image crops it to that latent's size and encodes it, so sampling starts from the image and keeps its framing; lower the sampler's denoise for that (for example 0.75). Connect the `latent` output to the sampler's `latent_image`.
+- **start_latent**: what the `latent` output holds. *input latent* passes on whatever is connected to the `latent` input, usually an empty latent. Choosing an image crops it to that latent's size and encodes it, so sampling starts from the image and keeps its framing; lower the sampler's denoise for that (for example 0.75). The image is used as connected, before any mask or keep text. If the chosen image isn't connected, the input latent is passed on.
 - **enable_node**: disabled turns the node into plain text-to-image without rewiring: the images are ignored, the model passes through unchanged and the prompt is encoded as text only. It takes a wire, so one boolean can switch a whole workflow.
 
 The `negative` output is an empty prompt on the same images. It works at any CFG, so Krea 2 Raw at CFG 3 to 4 needs no extra node; at CFG 1 (Turbo) the sampler ignores it.
