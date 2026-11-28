@@ -226,6 +226,12 @@ Disconnect both images, mute or bypass their Load Image nodes, or set both boost
 
 ## What's new
 
+**0.3.2**
+- New node **Krea2 Compose**: build one picture from a scene, a person to keep and up to four references (outfits, objects, animals), each on its own row with its own strength. See [Krea2 Compose](#krea2-compose).
+- Type what to keep from an image (`dog`, `face`, `jacket, jeans`) and the rest of it is hidden, or wire a mask. The typed version uses ComfyUI's built-in SAM 3.
+- Example workflows for both nodes in the Templates browser, with their images and a note on the models they need.
+- Krea2 Edit Prep is unchanged. Saved workflows keep working.
+
 **0.3.1**
 - New `image_use` and `image_b_use`: use an image for its grounding only, its pixels only, or both. One image can carry an outfit or scene by meaning while the other carries a face.
 - Fixed: streaks along the right or bottom edge at output sizes that aren't a multiple of 16.
