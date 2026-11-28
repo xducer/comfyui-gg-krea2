@@ -1,8 +1,8 @@
 {
  "id": "e135304c-0675-49b0-aa8f-d4e71bbde8cb",
  "revision": 0,
- "last_node_id": 6533,
- "last_link_id": 103775,
+ "last_node_id": 6534,
+ "last_link_id": 103776,
  "nodes": [
   {
    "id": 63,
@@ -165,7 +165,7 @@
      "localized_name": "latent_image",
      "name": "latent_image",
      "type": "LATENT",
-     "link": 103766
+     "link": 103776
     },
     {
      "localized_name": "seed",
@@ -446,9 +446,7 @@
      "input_ue_unconnectable": {},
      "version": "7.8"
     }
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   }
   },
   {
    "id": 6511,
@@ -698,9 +696,7 @@
      "input_ue_unconnectable": {},
      "version": "7.8"
     }
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   }
   },
   {
    "id": 6523,
@@ -1080,7 +1076,9 @@
       391,
       74
      ],
-     "links": null
+     "links": [
+      103776
+     ]
     }
    ],
    "properties": {
@@ -1108,7 +1106,7 @@
     1,
     "",
     "crop to fill",
-    "mask-tool/sam3.1_multiplex_fp16.safetensors",
+    "sam3.1_multiplex_fp16.safetensors",
     true,
     0,
     "input latent"
@@ -1128,7 +1126,7 @@
     "reference_4_strength": 1,
     "reference_4_keep": "",
     "scene_fit": "crop to fill",
-    "sam_checkpoint": "mask-tool/sam3.1_multiplex_fp16.safetensors",
+    "sam_checkpoint": "sam3.1_multiplex_fp16.safetensors",
     "enable_node": true,
     "rebalance": 0,
     "start_latent": "input latent"
@@ -1140,7 +1138,7 @@
    "id": 6525,
    "type": "MarkdownNote",
    "pos": [
-    -740,
+    -1310,
     100
    ],
    "size": [
@@ -1173,8 +1171,8 @@
    "id": 6526,
    "type": "MarkdownNote",
    "pos": [
-    -740,
-    760
+    -720,
+    100
    ],
    "size": [
     550,
@@ -1251,7 +1249,6 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      103766,
       103767
      ]
     }
@@ -1455,14 +1452,6 @@
    "MASK"
   ],
   [
-   103766,
-   6527,
-   0,
-   70,
-   3,
-   "LATENT"
-  ],
-  [
    103767,
    6527,
    0,
@@ -1493,16 +1482,24 @@
    6523,
    6,
    "MASK"
+  ],
+  [
+   103776,
+   6523,
+   8,
+   70,
+   3,
+   "LATENT"
   ]
  ],
  "groups": [],
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.8264462809917356,
+   "scale": 1,
    "offset": [
-    943.3839061068511,
-    91.1743751972909
+    1306.7108515613945,
+    218.42545701547363
    ]
   }
  },

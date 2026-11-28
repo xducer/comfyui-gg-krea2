@@ -53,9 +53,11 @@ function build(node) {
         // A text field also writes on every keystroke: Ctrl+Enter queues before the field loses focus.
         if (el.tagName === "INPUT") el.oninput = () => { w.value = parse(el.value); };
         el.onchange = () => {
+            const old = w.value;
             w.value = parse(el.value);
             el.value = w.value;
             w.callback?.(w.value);
+            node.onWidgetChanged?.(w.name, w.value, old, w);
             node.graph?.setDirtyCanvas(true, true);
         };
         syncs.push(() => { el.value = w.value; });
@@ -69,8 +71,10 @@ function build(node) {
         const view = element("div", { className: "strength", title: `${w.tooltip ?? w.options?.tooltip ?? ""}\ndrag left/right: adjust · double-click: type a value`.trim() });
         const fill = () => { view.textContent = Number(w.value).toFixed(2); };
         const set = (value) => {
+            const old = w.value;
             w.value = Math.max(0, Math.round(value * 100) / 100);
             w.callback?.(w.value);
+            node.onWidgetChanged?.(w.name, w.value, old, w);
             fill();
             node.graph?.setDirtyCanvas(true, true);
         };
@@ -135,15 +139,27 @@ function build(node) {
     const hint = element("div", { className: "hint", textContent: "keep fields need a SAM 3 checkpoint in models/checkpoints",
                                   title: "Download sam3.1_multiplex_fp16.safetensors (see the node's help) into ComfyUI/models/checkpoints, then press R or restart ComfyUI" });
     root.append(hint);
-    let noSam = null, list = null;
+    let noSam = null, list = null, flagged = false;
     node.ggSam = (loaded) => {
         const values = sam?.options?.values;
+        // ComfyUI's refresh flags a node whose model name isn't in the new list, and it can do so after the name
+        // was already swapped below. When the frame turns red while the name is fine, have it look again.
+        if (!node.has_errors) flagged = false;
+        else if (!flagged && values?.includes(sam.value)) {
+            flagged = true;
+            queueMicrotask(() => node.onWidgetChanged?.(sam.name, sam.value, sam.value, sam));
+        }
         const now = values && `${values.length}|${values[0]}`;
         if (!values || (now === list && !loaded)) return;
         list = now;
         // A saved name that isn't in this install's list (another install's folder, or "(not installed)" where a
         // file now is) shows what this install will use.
-        if (values.length && !values.includes(sam.value)) sam.value = values[0];
+        if (values.length && !values.includes(sam.value)) {
+            const old = sam.value;
+            sam.value = values[0];
+            // ComfyUI clears a widget's error state (the red frame of a missing model) from this hook.
+            node.onWidgetChanged?.(sam.name, sam.value, old, sam);
+        }
         const missing = values.some((value) => value.endsWith("(not installed)"));
         if (missing === noSam) return;
         noSam = missing;
