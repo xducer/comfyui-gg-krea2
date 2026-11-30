@@ -83,6 +83,12 @@ Each has a note listing the models it uses, where they go and where to download 
 
 ## What's new
 
+**0.4.1** (on GitHub; ComfyUI Manager and the Registry still install 0.4.0)
+
+- Fixed: in the Nodes 2.0 view, making a Krea2 Compose node taller opened a gap between its rows and the prompt.
+- The README, guides, help panels and example workflows say up front that the edit LoRAs are required, with download links.
+- The example workflows load the LoRAs from `ComfyUI/models/loras/` without a subfolder.
+
 **0.4.0**
 
 Adds Krea2 Compose; existing Krea2 Edit Prep workflows remain compatible.

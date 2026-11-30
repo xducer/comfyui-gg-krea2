@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.4.1)
+## 0.4.1 (on GitHub, not yet in the Registry)
 
 - The README, both guides, both help panels and both example workflows now say up front that the nodes need the Krea 2 edit LoRAs, with direct download links. Without them only the prompt works properly; reference images come out pasted in, distorted or missing.
 - The example workflows load the LoRAs straight from `ComfyUI/models/loras/`, without a subfolder. The README shows how the two Load LoRA nodes look.
