@@ -2,6 +2,9 @@
 
 **Krea2 Compose (gg)** builds one picture from several images with different roles: a scene, a person to keep, and up to four references such as outfits, objects or animals. Each image has its own row on the node, and you can cut each one down to the part you want.
 
+> [!IMPORTANT]
+> **Krea2 Compose needs the Krea 2 edit LoRAs**, loaded before the node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0. Without them only the prompt works: reference images don't come through. See [Requirements](../README.md#requirements).
+
 This is the full guide. For installation and the models you need, see the [README](../README.md). The node also has a short built-in reference: select it and click the info button in the toolbar above it.
 
 ![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with braided pigtails, a grey-haired man, a dog with a red scarf, a white fluffy sofa in an ice landscape, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, sofa, man, and pajamas, t-shirt. Three Preview Mask nodes show the dog, the sofa and the clothes cut out in white. The result shows the woman, wearing the t-shirt and pajamas, and the man on the white sofa in the penthouse, with the dog in front of them.](../assets/readme/compose.png)

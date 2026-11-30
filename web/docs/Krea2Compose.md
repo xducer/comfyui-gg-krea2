@@ -2,6 +2,8 @@
 
 Turns an identity image, a scene and up to four references into `model`, `positive` and `negative` for a KSampler. Every image is optional. Connect an Empty Latent of the size you want to `latent`, and this node's `latent` output to the KSampler's `latent_image`. Apply the edit LoRAs before this node.
 
+**Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) at 1.0. Without them only the prompt works: reference images don't come through.
+
 ## Inputs
 
 | Input | Use it for | What happens |
@@ -46,3 +48,5 @@ The `negative` output is an empty prompt on the same images. It works at any CFG
 ## Edit LoRAs
 
 Identity Edit V2 + General Edit V2 at about 0.5 to 0.6 each keep a likeness best. Identity Edit V1.2 at 1.0 works, with a weaker likeness.
+
+Full guide with examples: [Krea2 Compose guide](https://github.com/xducer/comfyui-gg-krea2/blob/main/docs/compose.md)

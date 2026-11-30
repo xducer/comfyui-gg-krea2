@@ -1,6 +1,8 @@
 # Krea2 Edit Prep (gg)
 
-Turns zero, one or two images into `model`, `positive` and `negative` for a KSampler. Connect the same `latent` to the KSampler. Apply the edit LoRAs before this node.
+Turns zero, one or two images into `model`, `positive` and `negative` for a KSampler. Connect the same `latent` to the KSampler.
+
+**Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) at 1.0. Without them only the prompt works: reference images don't come through.
 
 ## Quick setups
 
@@ -30,4 +32,4 @@ Turns zero, one or two images into `model`, `positive` and `negative` for a KSam
 - **Identity Edit V2 + General Edit V2** at about 0.5 each, never both at 1.0. They read more from the pixels: stronger likeness, but backgrounds leak more easily. Without images they add skin texture; mute them or use 0.25 each.
 - **Identity Edit V1.2** at 1.0 relies more on grounding; *pixels only* is weak with it.
 
-Full guide with examples: [README](https://github.com/xducer/comfyui-gg-krea2#readme)
+Full guide with examples: [Krea2 Edit Prep guide](https://github.com/xducer/comfyui-gg-krea2/blob/main/docs/edit-prep.md)
