@@ -3,7 +3,7 @@
 **Krea2 Compose (gg)** builds one picture from several images with different roles: a scene, a person to keep, and up to four references such as outfits, objects or animals. Each image has its own row on the node, and you can cut each one down to the part you want.
 
 > [!IMPORTANT]
-> **Krea2 Compose needs the Krea 2 edit LoRAs**, loaded before the node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0. Without them only the prompt works: reference images don't come through. See [Requirements](../README.md#requirements).
+> **Krea2 Compose needs the Krea 2 edit LoRAs**, loaded before the node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0. Without them only the prompt works properly: reference images come out pasted in, distorted or missing. See [Requirements](../README.md#requirements).
 
 This is the full guide. For installation and the models you need, see the [README](../README.md). The node also has a short built-in reference: select it and click the info button in the toolbar above it.
 

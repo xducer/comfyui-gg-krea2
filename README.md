@@ -3,7 +3,7 @@
 Two nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand a KSampler everything it needs. **Krea2 Compose** builds one picture from several images, each with its own role. **Krea2 Edit Prep** edits one picture, or puts a person into a scene. Both ground the prompt on the images and add them to the model themselves, so no other edit nodes are needed.
 
 > [!IMPORTANT]
-> **Both nodes need the Krea 2 edit LoRAs**, loaded before the node (see [Requirements](#requirements)). Without them only the prompt works: reference images don't come through.
+> **Both nodes need the Krea 2 edit LoRAs**, loaded before the node (see [Requirements](#requirements)). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
 > - [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at 0.5 each, or
 > - [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0.
 >
@@ -55,7 +55,7 @@ Both nodes need:
 
 - ComfyUI with Krea 2 support, the Krea 2 model and its VAE.
 - The Krea 2 text encoder (Qwen3-VL, with its vision tower) loaded with type `krea2`.
-- The edit LoRAs ([model page](https://huggingface.co/conradlocke/krea2-identity-edit)), applied **before** the node, plus any other LoRAs you use. Without them only the prompt works: reference images don't come through.
+- The edit LoRAs ([model page](https://huggingface.co/conradlocke/krea2-identity-edit)), applied **before** the node, plus any other LoRAs you use. Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
   - [`krea2_identity_edit_v2`](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) to put a person from one photo into a scene, pose or outfit;
   - [`krea2_general_edit_v2`](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) for instruction edits (remove, recolour, relight, backgrounds, objects, text);
   - [`krea2_identity_edit_v1_2`](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors), the older Identity Edit V1.2 LoRA, also works, for edits and text-to-image.
