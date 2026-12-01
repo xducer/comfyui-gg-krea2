@@ -8,6 +8,8 @@ Two nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand
 > - [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0.
 >
 > Put them in `ComfyUI/models/loras/`. The V2 LoRAs are free for personal and non-commercial use; see the [model page](https://huggingface.co/conradlocke/krea2-identity-edit) for commercial terms.
+>
+> **Optional, for Krea2 Compose's keep fields:** [`sam3.1_multiplex_fp16.safetensors`](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors) in `ComfyUI/models/checkpoints`. Without it, typing what to keep doesn't work; wired masks and everything else do.
 
 ## Choose your node
 
