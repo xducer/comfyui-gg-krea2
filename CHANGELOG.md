@@ -2,7 +2,7 @@
 
 ## Unreleased (0.5.0)
 
-- New node **Krea2 Character Sheet**: a portrait and full-body front, side and back views of one character in one picture, from a photo and short texts for the body, outfit and details. A mask picks the character out of a busier photo; `megapixels` and `multiple` set the size. Krea2 Compose and Krea2 Edit Prep are unchanged.
+- New node **Krea2 Character Sheet**: a portrait and full-body front, side and back views of one character in one picture, from a photo and short texts for the body, outfit and details. A mask picks the character out of a busier photo; `megapixels` and `multiple` set the size, and `rebalance` works as in Krea2 Compose. Comes with an example workflow. Krea2 Compose and Krea2 Edit Prep are unchanged.
 
 ## 0.4.1 (on GitHub, not yet in the Registry)
 

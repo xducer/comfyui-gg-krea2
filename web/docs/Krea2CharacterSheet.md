@@ -2,7 +2,7 @@
 
 Makes a character sheet from one photo: a portrait and full-body front, side and back views, in one picture on plain grey. Connect `model`, `positive`, `negative` and `latent` to a KSampler; the `latent` output already has the sheet's size.
 
-**Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each.
+**Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) at 1.0. Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
 
 ## The photo
 
@@ -20,6 +20,7 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 - **details**: what the photo doesn't show, e.g. `the back of the hair is clipped short and dark`. Small details are not followed on every seed: make a few sheets and pick the one that has them right.
 - **megapixels**: size of the sheet, always in the same proportions; 1.75 is 1792 × 1024. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
 - **multiple**: width and height are rounded to a multiple of this.
+- **rebalance**: 0 is off. Any other value applies Conditioning Krea2 Rebalance's default per-layer weights times that value to `positive` and `negative`; about 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.
 
 ## Tips
 

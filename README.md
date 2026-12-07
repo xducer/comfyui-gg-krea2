@@ -43,9 +43,15 @@ Takes zero, one or two images: no image is text-to-image, one is a single-image 
 
 ## Krea2 Character Sheet
 
+![A ComfyUI workflow around Krea2 Character Sheet: a Load Image node holds a portrait of a grey-haired man with his head painted as the mask, and the node shows the head cut out on grey. Its fields say person, slim build, and black shorts and a white short sleeved shirt, red tie. The result is one picture with four panels of the man in that outfit: a portrait and full-body front, side and back views on grey.](assets/readme/character-sheet.png)
+
+*One photo, four views. Only the head is painted in the mask, so the new outfit comes from the text.*
+
 Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes.
 
-Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field. Tested with the two V2 LoRAs at 0.5 each.
+Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field.
+
+[example workflow](example_workflows/Krea2%20Character%20Sheet.json)
 
 ## Install
 
@@ -83,10 +89,11 @@ The example workflows carry a note with every file name, folder and download pag
 
 ## Example workflows
 
-The pack comes with ready workflows for Krea2 Compose and Krea2 Edit Prep. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
+The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
 
 - **[Krea2 Compose](example_workflows/Krea2%20Compose.json)**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
 - **[Krea2 Edit Prep](example_workflows/Krea2%20Edit%20Prep.json)**: a person from one photo seated on the chair of a stage scene.
+- **[Krea2 Character Sheet](example_workflows/Krea2%20Character%20Sheet.json)**: a man from a portrait in a new outfit, seen from four sides. Paint his head in the mask editor before you run it.
 
 Each has a note listing the models it uses, where they go and where to download them. ComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images the examples use are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`: copy them to `ComfyUI/input/` and press R, or pick your own in the Load Image nodes.
 
