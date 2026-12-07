@@ -1,4 +1,5 @@
 import logging
+import math
 
 import torch
 import torch.nn.functional as F
@@ -333,7 +334,85 @@ class Krea2Compose:
                                    last_position, first_position)
         return (model, positive, negative, *used, latent)
 
-NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2Compose": Krea2Compose}
-NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2Compose": "Krea2 Compose (gg)"}
+
+SHEET_RATIO = (7, 4)
+# Four equal panels that fill the sheet: with a larger portrait or free widths the model adds a fifth figure.
+SHEET_PROMPT = """Character turnaround sheet in 16:9 landscape: four equal vertical panels in a single row, separated by thin light-gray gutters, all four panels on one shared plain neutral mid-gray studio background (about 18% gray), photorealistic, like a real film costume test shot in a studio.
+
+Panel 1 (far left): tight head-and-shoulders close-up of the {character}, the face filling the panel, cropped at the collarbones, not a full body.
+Panel 2: the same {character}, full body head to feet, front view, facing the camera.
+Panel 3: the same {character}, full body, strict side profile facing screen right.
+Panel 4: the same {character}, full body, back view, facing away from the camera.
+Panels 2 to 4: identical scale, feet on the same baseline, equal spacing, the same neutral standing pose with arms hanging relaxed, hands beside the thighs, feet hip-width apart. Calm neutral expression, lips closed, looking straight into the lens in panels 1 and 2."""
+
+
+def sheet_prompt(character, body, outfit, details):
+    character = " ".join(character.split()) or "person"
+    prompt = SHEET_PROMPT.format(character=character)
+    for label, text in ((f"Body of the {character}", body), ("Outfit, the same in every panel", outfit), ("Details", details)):
+        if text.strip():
+            prompt += f"\n\n{label}: {text.strip()}"
+    return prompt
+
+
+def sheet_size(megapixels, multiple):
+    # The same sums as ComfyUI's Resolution Selector; 1.75 gives 1792 x 1024.
+    scale = math.sqrt(megapixels * 1024 * 1024 / (SHEET_RATIO[0] * SHEET_RATIO[1]))
+    return tuple(max(1, round(side * scale / multiple)) * multiple for side in SHEET_RATIO)
+
+
+class Krea2CharacterSheet:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "model": ("MODEL", {"tooltip": "Krea 2 with the edit LoRAs applied"}),
+                "clip": ("CLIP",),
+                "vae": ("VAE",),
+                "image": ("IMAGE", {"tooltip": "a photo of the character: calm expression, lips closed, neutral pose. The expression carries over to the sheet"}),
+                "character": ("STRING", {"multiline": True, "default": "person", "placeholder": "woman, young Viking",
+                                         "tooltip": "who it is, in a few words without a or the; repeated in the description of every panel"}),
+                "body": ("STRING", {"multiline": True, "default": "", "placeholder": "build and height",
+                                    "tooltip": "optional: build and height, e.g. heavyset with a big round belly, about 1.75 m tall. Wins over the build the photo suggests"}),
+                "outfit": ("STRING", {"multiline": True, "default": "", "placeholder": "every garment, down to the shoes",
+                                      "tooltip": "every garment with its colour, down to the shoes. Clothes the photo shows stay on: to change them, "
+                                                 "paint only the head in the mask. What neither shows is invented, differently for each seed"}),
+                "details": ("STRING", {"multiline": True, "default": "", "placeholder": "what the photo doesn't show",
+                                       "tooltip": "optional: what the photo doesn't show, e.g. the back of the hair"}),
+                "megapixels": ("FLOAT", {"default": 1.75, "min": 0.25, "max": 4.0, "step": 0.05, "round": 0.01,
+                                         "tooltip": "size of the sheet, always in the same proportions: 1.75 = 1792 x 1024. Extra panels appear well above 2 "
+                                                    "(every time at 3); for a larger sheet, upscale the result"}),
+                "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
+                                     "tooltip": "width and height are rounded to a multiple of this"}),
+            },
+            "optional": {
+                "mask": ("MASK", {"tooltip": "the part of the photo to use: paint over the character, clothes included; everything else is hidden. "
+                                             "Only the head = the clothes are left out too. Nothing painted = the whole photo"}),
+            },
+        }
+
+    RETURN_TYPES = ("MODEL", "CONDITIONING", "CONDITIONING", "LATENT")
+    RETURN_NAMES = ("model", "positive", "negative", "latent")
+    OUTPUT_TOOLTIPS = (None, None, None, "an empty latent of the sheet's size, for the sampler's latent_image")
+    FUNCTION = "prep"
+    CATEGORY = "krea2/gg"
+    DESCRIPTION = ("Prepares model, conditioning and latent for KSampler to make a character sheet from one photo: "
+                   "portrait, front, side and back view in one picture.")
+
+    def prep(self, model, clip, vae, image, character, body, outfit, details, megapixels, multiple, mask=None):
+        latent = nodes.EmptyLatentImage().generate(*sheet_size(megapixels, multiple))[0]
+        photo, image = image, cut_out(image, mask)[0]
+        positive = engine.grounded_encode(clip, sheet_prompt(character, body, outfit, details), [image], 1024)
+        negative = engine.grounded_encode(clip, "", [image], 1024)
+        # Aligned: a photo beside the sheet acts as one more panel, pushes the back view off the edge and bleeds in there.
+        model = engine.patch_model(model, vae, latent, image, None, "fit", 1.0, 1.0, None, POSITIONS[0], POSITIONS[0])
+        # With a painted mask the node shows the cut-out; an empty list clears the one from an earlier run.
+        preview = nodes.PreviewImage().save_images(image)["ui"] if image is not photo else {"images": []}
+        return {"ui": preview, "result": (model, positive, negative, latent)}
+
+
+NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2Compose": Krea2Compose, "Krea2CharacterSheet": Krea2CharacterSheet}
+NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2Compose": "Krea2 Compose (gg)",
+                              "Krea2CharacterSheet": "Krea2 Character Sheet (gg)"}
 # web/docs/<node id>.md is the node help page in the ComfyUI frontend.
 WEB_DIRECTORY = "./web"

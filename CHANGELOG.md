@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.5.0)
+
+- New node **Krea2 Character Sheet**: a portrait and full-body front, side and back views of one character in one picture, from a photo and short texts for the body, outfit and details. A mask picks the character out of a busier photo; `megapixels` and `multiple` set the size. Krea2 Compose and Krea2 Edit Prep are unchanged.
+
 ## 0.4.1 (on GitHub, not yet in the Registry)
 
 - The README, both guides, both help panels and both example workflows now say up front that the nodes need the Krea 2 edit LoRAs, with direct download links. Without them only the prompt works properly; reference images come out pasted in, distorted or missing.

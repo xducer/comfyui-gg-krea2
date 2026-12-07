@@ -1,0 +1,28 @@
+# Krea2 Character Sheet (gg)
+
+Makes a character sheet from one photo: a portrait and full-body front, side and back views, in one picture on plain grey. Connect `model`, `positive`, `negative` and `latent` to a KSampler; the `latent` output already has the sheet's size.
+
+**Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each.
+
+## The photo
+
+Use a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet, whatever the prompt says. The face can fill the photo; the body comes from the text.
+
+**mask**: paint over the part to use, and everything else in the photo is hidden. Use it when the photo shows more than one person, or things that shouldn't end up on the sheet. Nothing painted = the whole photo. After a run the node shows the part it used.
+
+**To change the clothes, paint only the head.** Clothes the photo shows tend to stay on, under or over the outfit you describe; hidden by the mask they are gone, and the sheet follows `outfit`. To keep them, paint them too.
+
+## Fields
+
+- **character**: who it is, in a few words without *a* or *the*: `woman`, `young Viking`.
+- **body**: build and height, e.g. `heavyset, big round belly, about 1.75 m tall`. It wins over the build the photo suggests; the portrait keeps the face as it is in the photo. Empty = the model decides.
+- **outfit**: every garment with its colour, down to the shoes. Clothes visible in the photo stay on unless you mask them out (see above); anything neither shown nor described is invented, differently for each seed, and can differ between the views.
+- **details**: what the photo doesn't show, e.g. `the back of the hair is clipped short and dark`. Small details are not followed on every seed: make a few sheets and pick the one that has them right.
+- **megapixels**: size of the sheet, always in the same proportions; 1.75 is 1792 × 1024. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
+- **multiple**: width and height are rounded to a multiple of this.
+
+## Tips
+
+- If an arm is cut off at the edge, which can happen with very broad bodies, try another seed.
+- Check one-sided details such as a tattoo in every view before you use the sheet as a reference: the side view can show them on the wrong side.
+- To use the sheet in Krea2 Compose, connect it to `identity` with `head` as the keep text.

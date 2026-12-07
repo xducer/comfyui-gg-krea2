@@ -1,9 +1,9 @@
 # GG Krea2
 
-Two nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand a KSampler everything it needs. **Krea2 Compose** builds one picture from several images, each with its own role. **Krea2 Edit Prep** edits one picture, or puts a person into a scene. Both ground the prompt on the images and add them to the model themselves, so no other edit nodes are needed.
+Three nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand a KSampler everything it needs. **Krea2 Compose** builds one picture from several images, each with its own role. **Krea2 Edit Prep** edits one picture, or puts a person into a scene. **Krea2 Character Sheet** turns one photo into a sheet with a portrait and front, side and back views. All of them ground the prompt on the images and add them to the model themselves, so no other edit nodes are needed.
 
 > [!IMPORTANT]
-> **Both nodes need the Krea 2 edit LoRAs**, loaded before the node (see [Requirements](#requirements)). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
+> **The nodes need the Krea 2 edit LoRAs**, loaded before the node (see [Requirements](#requirements)). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
 > - [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at 0.5 each, or
 > - [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) alone at 1.0.
 >
@@ -19,6 +19,7 @@ Two nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand
 | use only part of an image (the dog, not its forest) | [Krea2 Compose](docs/compose.md) |
 | edit one picture (remove, recolour, restyle, change an outfit) | [Krea2 Edit Prep](docs/edit-prep.md) |
 | put a person into a scene and keep the scene's layout | [Krea2 Edit Prep](docs/edit-prep.md), or [Krea2 Compose](docs/compose.md) |
+| make a character sheet from one photo, for example as a reference for video | [Krea2 Character Sheet](#krea2-character-sheet) |
 
 ## Krea2 Compose
 
@@ -40,6 +41,12 @@ Takes zero, one or two images: no image is text-to-image, one is a single-image 
 
 [Krea2 Edit Prep guide](docs/edit-prep.md) · [example workflow](example_workflows/Krea2%20Edit%20Prep.json)
 
+## Krea2 Character Sheet
+
+Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes.
+
+Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field. Tested with the two V2 LoRAs at 0.5 each.
+
 ## Install
 
 Search for **GG Krea2** in ComfyUI Manager, or clone it:
@@ -49,11 +56,11 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/xducer/comfyui-gg-krea2.git
 ```
 
-Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Compose (gg)** and **Krea2 Edit Prep (gg)**. Each has a short built-in reference: select the node and click the info button in the toolbar above it.
+Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Compose (gg)**, **Krea2 Edit Prep (gg)** and **Krea2 Character Sheet (gg)**. Each has a short built-in reference: select the node and click the info button in the toolbar above it.
 
 ## Requirements
 
-Both nodes need:
+The nodes need:
 
 - ComfyUI with Krea 2 support, the Krea 2 model and its VAE.
 - The Krea 2 text encoder (Qwen3-VL, with its vision tower) loaded with type `krea2`.
@@ -76,7 +83,7 @@ The example workflows carry a note with every file name, folder and download pag
 
 ## Example workflows
 
-The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
+The pack comes with ready workflows for Krea2 Compose and Krea2 Edit Prep. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
 
 - **[Krea2 Compose](example_workflows/Krea2%20Compose.json)**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
 - **[Krea2 Edit Prep](example_workflows/Krea2%20Edit%20Prep.json)**: a person from one photo seated on the chair of a stage scene.
