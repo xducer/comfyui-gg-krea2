@@ -1,8 +1,8 @@
 {
  "id": "b1a18e17-1a05-4b6c-9241-8f666afe5c80",
  "revision": 0,
- "last_node_id": 6547,
- "last_link_id": 103795,
+ "last_node_id": 6548,
+ "last_link_id": 103804,
  "nodes": [
   {
    "id": 63,
@@ -36,7 +36,7 @@
      "type": "VAE",
      "links": [
       74,
-      103779
+      103799
      ]
     }
    ],
@@ -75,7 +75,7 @@
    "id": 65,
    "type": "VAEDecode",
    "pos": [
-    970,
+    940,
     420
    ],
    "size": [
@@ -132,11 +132,11 @@
    "id": 70,
    "type": "KSampler",
    "pos": [
-    810,
+    820,
     100
    ],
    "size": [
-    300,
+    260,
     270
    ],
    "flags": {},
@@ -147,25 +147,25 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 103781
+     "link": 103801
     },
     {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 103782
+     "link": 103802
     },
     {
      "localized_name": "negative",
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 103783
+     "link": 103803
     },
     {
      "localized_name": "latent_image",
      "name": "latent_image",
      "type": "LATENT",
-     "link": 103784
+     "link": 103804
     },
     {
      "localized_name": "seed",
@@ -382,7 +382,7 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      103778
+      103798
      ]
     }
    ],
@@ -411,7 +411,7 @@
    "id": 6504,
    "type": "PreviewImage",
    "pos": [
-    1150,
+    1110,
     100
    ],
    "size": [
@@ -566,7 +566,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      103777
+      103797
      ]
     }
    ],
@@ -599,7 +599,7 @@
    ],
    "size": [
     550,
-    720
+    760
    ],
    "flags": {},
    "order": 3,
@@ -632,7 +632,7 @@
    ],
    "size": [
     550,
-    720
+    760
    ],
    "flags": {},
    "order": 4,
@@ -648,10 +648,10 @@
     }
    },
    "widgets_values": [
-    "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with four views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Size and rebalance\n\n`megapixels` makes the sheet smaller or larger in the same proportions; 1.75 is 1792 x 1024. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
+    "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
    ],
    "widgets_values_named": {
-    "text": "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with four views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Size and rebalance\n\n`megapixels` makes the sheet smaller or larger in the same proportions; 1.75 is 1792 x 1024. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
+    "text": "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -660,7 +660,7 @@
    "id": 6531,
    "type": "LoadImage",
    "pos": [
-    270,
+    260,
     100
    ],
    "size": [
@@ -696,7 +696,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      103787
+      103796
      ]
     },
     {
@@ -704,7 +704,7 @@
      "name": "MASK",
      "type": "MASK",
      "links": [
-      103785
+      103800
      ]
     }
    ],
@@ -728,15 +728,15 @@
    }
   },
   {
-   "id": 6535,
+   "id": 6548,
    "type": "Krea2CharacterSheet",
    "pos": [
-    540,
+    520,
     100
    ],
    "size": [
-    250,
-    560
+    270,
+    430
    ],
    "flags": {},
    "order": 9,
@@ -746,32 +746,32 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 103777
+     "link": 103797
     },
     {
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 103778
+     "link": 103798
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 103779
+     "link": 103799
     },
     {
      "localized_name": "image",
      "name": "image",
      "type": "IMAGE",
-     "link": 103787
+     "link": 103796
     },
     {
      "localized_name": "mask",
      "name": "mask",
      "shape": 7,
      "type": "MASK",
-     "link": 103785
+     "link": 103800
     },
     {
      "localized_name": "character",
@@ -810,6 +810,15 @@
      "link": null
     },
     {
+     "localized_name": "views",
+     "name": "views",
+     "type": "COMBO",
+     "widget": {
+      "name": "views"
+     },
+     "link": null
+    },
+    {
      "localized_name": "megapixels",
      "name": "megapixels",
      "type": "FLOAT",
@@ -843,7 +852,7 @@
      "name": "model",
      "type": "MODEL",
      "links": [
-      103781
+      103801
      ]
     },
     {
@@ -851,7 +860,7 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      103782
+      103802
      ]
     },
     {
@@ -859,7 +868,7 @@
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      103783
+      103803
      ]
     },
     {
@@ -867,13 +876,13 @@
      "name": "latent",
      "type": "LATENT",
      "links": [
-      103784
+      103804
      ]
     }
    ],
    "properties": {
     "cnr_id": "comfyui-gg-krea2",
-    "ver": "c63c89477c4c1f9250459206abcd9e6a04372ec6",
+    "ver": "195896164144a81cbbf0e7fe43327bbdf036eac4",
     "Node name for S&R": "Krea2CharacterSheet",
     "ue_properties": {
      "widget_ue_connectable": {},
@@ -885,7 +894,8 @@
     "person",
     "slim build",
     "black shorts and a white short sleeved shirt, red tie",
-    "",
+    "red text \"GG Krea2\" on the back of the shirt",
+    "portrait, front, side, back",
     1.75,
     16,
     0
@@ -894,7 +904,8 @@
     "character": "person",
     "body": "slim build",
     "outfit": "black shorts and a white short sleeved shirt, red tie",
-    "details": "",
+    "details": "red text \"GG Krea2\" on the back of the shirt",
+    "views": "portrait, front, side, back",
     "megapixels": 1.75,
     "multiple": 16,
     "rebalance": 0
@@ -945,76 +956,76 @@
    "MODEL"
   ],
   [
-   103777,
+   103796,
+   6531,
+   0,
+   6548,
+   3,
+   "IMAGE"
+  ],
+  [
+   103797,
    6512,
    0,
-   6535,
+   6548,
    0,
    "MODEL"
   ],
   [
-   103778,
+   103798,
    6503,
    0,
-   6535,
+   6548,
    1,
    "CLIP"
   ],
   [
-   103779,
+   103799,
    63,
    0,
-   6535,
+   6548,
    2,
    "VAE"
   ],
   [
-   103781,
-   6535,
+   103800,
+   6531,
+   1,
+   6548,
+   4,
+   "MASK"
+  ],
+  [
+   103801,
+   6548,
    0,
    70,
    0,
    "MODEL"
   ],
   [
-   103782,
-   6535,
+   103802,
+   6548,
    1,
    70,
    1,
    "CONDITIONING"
   ],
   [
-   103783,
-   6535,
+   103803,
+   6548,
    2,
    70,
    2,
    "CONDITIONING"
   ],
   [
-   103784,
-   6535,
+   103804,
+   6548,
    3,
    70,
    3,
    "LATENT"
-  ],
-  [
-   103785,
-   6531,
-   1,
-   6535,
-   4,
-   "MASK"
-  ],
-  [
-   103787,
-   6531,
-   0,
-   6535,
-   3,
-   "IMAGE"
   ]
  ],
  "groups": [],
@@ -1023,8 +1034,8 @@
   "ds": {
    "scale": 1.1,
    "offset": [
-    208.24675664005366,
-    64.74296286965902
+    225.9125084826385,
+    116.55910806590101
    ]
   }
  },

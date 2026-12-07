@@ -1,6 +1,6 @@
 # Krea2 Character Sheet (gg)
 
-Makes a character sheet from one photo: a portrait and full-body front, side and back views, in one picture on plain grey. Connect `model`, `positive`, `negative` and `latent` to a KSampler; the `latent` output already has the sheet's size.
+Makes a character sheet from one photo: a portrait and full-body views from the front, side and back, in one picture on plain grey. Connect `model`, `positive`, `negative` and `latent` to a KSampler; the `latent` output already has the sheet's size.
 
 **Needs the Krea 2 edit LoRAs**, loaded before this node: [Identity Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors) and [General Edit V2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors) at about 0.5 each, or [Identity Edit V1.2](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors) at 1.0. Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
 
@@ -18,12 +18,13 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 - **body**: build and height, e.g. `heavyset, big round belly, about 1.75 m tall`. It wins over the build the photo suggests; the portrait keeps the face as it is in the photo. Empty = the model decides.
 - **outfit**: every garment with its colour, down to the shoes. Clothes visible in the photo stay on unless you mask them out (see above); anything neither shown nor described is invented, differently for each seed, and can differ between the views.
 - **details**: what the photo doesn't show, e.g. `the back of the hair is clipped short and dark`. Small details are not followed on every seed: make a few sheets and pick the one that has them right.
-- **megapixels**: size of the sheet, always in the same proportions; 1.75 is 1792 × 1024. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
+- **views**: the panels from left to right. With three, the full-body figures are about 15% larger and broad bodies have more room. *Portrait, front, back* shows the whole outfit; leaving out the side view also avoids one-sided details ending up on the wrong side.
+- **megapixels**: size of the sheet; 1.75 is 1792 × 1024 with four views and 1552 × 1184 with three. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
 - **multiple**: width and height are rounded to a multiple of this.
 - **rebalance**: 0 is off. Any other value applies Conditioning Krea2 Rebalance's default per-layer weights times that value to `positive` and `negative`; about 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.
 
 ## Tips
 
-- If an arm is cut off at the edge, which can happen with very broad bodies, try another seed.
+- If an arm is cut off at the edge, which can happen with very broad bodies, try another seed or three views.
 - Check one-sided details such as a tattoo in every view before you use the sheet as a reference: the side view can show them on the wrong side.
 - To use the sheet in Krea2 Compose, connect it to `identity` with `head` as the keep text.

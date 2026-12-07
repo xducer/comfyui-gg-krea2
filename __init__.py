@@ -335,30 +335,35 @@ class Krea2Compose:
         return (model, positive, negative, *used, latent)
 
 
-SHEET_RATIO = (7, 4)
-# Four equal panels that fill the sheet: with a larger portrait or free widths the model adds a fifth figure.
-SHEET_PROMPT = """Character turnaround sheet in 16:9 landscape: four equal vertical panels in a single row, separated by thin light-gray gutters, all four panels on one shared plain neutral mid-gray studio background (about 18% gray), photorealistic, like a real film costume test shot in a studio.
+SHEET_VIEWS = ["portrait, front, side, back", "portrait, front, back", "portrait, front, side"]
+SHEET_PANELS = {"portrait": "(far left): tight head-and-shoulders close-up of the {character}, the face filling the panel, cropped at the collarbones, not a full body.",
+                "front": ": the same {character}, full body head to feet, front view, facing the camera.",
+                "side": ": the same {character}, full body, strict side profile facing screen right.",
+                "back": ": the same {character}, full body, back view, facing away from the camera."}
+# Equal panels that fill the sheet: with a larger portrait or free widths the model adds another figure.
+SHEET_PROMPT = """Character turnaround sheet in {shape}: {count} equal vertical panels in a single row, separated by thin light-gray gutters, all {count} panels on one shared plain neutral mid-gray studio background (about 18% gray), photorealistic, like a real film costume test shot in a studio.
 
-Panel 1 (far left): tight head-and-shoulders close-up of the {character}, the face filling the panel, cropped at the collarbones, not a full body.
-Panel 2: the same {character}, full body head to feet, front view, facing the camera.
-Panel 3: the same {character}, full body, strict side profile facing screen right.
-Panel 4: the same {character}, full body, back view, facing away from the camera.
-Panels 2 to 4: identical scale, feet on the same baseline, equal spacing, the same neutral standing pose with arms hanging relaxed, hands beside the thighs, feet hip-width apart. Calm neutral expression, lips closed, looking straight into the lens in panels 1 and 2."""
+{panels}
+{bodies}: identical scale, feet on the same baseline, equal spacing, the same neutral standing pose with arms hanging relaxed, hands beside the thighs, feet hip-width apart. Calm neutral expression, lips closed, looking straight into the lens in panels 1 and 2."""
 
 
-def sheet_prompt(character, body, outfit, details):
+def sheet_prompt(views, character, body, outfit, details):
     character = " ".join(character.split()) or "person"
-    prompt = SHEET_PROMPT.format(character=character)
+    views = views.split(", ")
+    panels = [f"Panel {i}" + (" " if view == "portrait" else "") + SHEET_PANELS[view].replace("{character}", character) for i, view in enumerate(views, 1)]
+    shape, count, bodies = ("16:9 landscape", "four", "Panels 2 to 4") if len(views) == 4 else ("landscape format", "three", "Panels 2 and 3")
+    prompt = SHEET_PROMPT.format(shape=shape, count=count, panels="\n".join(panels), bodies=bodies)
     for label, text in ((f"Body of the {character}", body), ("Outfit, the same in every panel", outfit), ("Details", details)):
         if text.strip():
             prompt += f"\n\n{label}: {text.strip()}"
     return prompt
 
 
-def sheet_size(megapixels, multiple):
-    # The same sums as ComfyUI's Resolution Selector; 1.75 gives 1792 x 1024.
-    scale = math.sqrt(megapixels * 1024 * 1024 / (SHEET_RATIO[0] * SHEET_RATIO[1]))
-    return tuple(max(1, round(side * scale / multiple)) * multiple for side in SHEET_RATIO)
+def sheet_size(views, megapixels, multiple):
+    # The same sums as ComfyUI's Resolution Selector, with every panel 7:16; four views at 1.75 give 1792 x 1024.
+    ratio = (7 * len(views.split(", ")), 16)
+    scale = math.sqrt(megapixels * 1024 * 1024 / (ratio[0] * ratio[1]))
+    return tuple(max(1, round(side * scale / multiple)) * multiple for side in ratio)
 
 
 class Krea2CharacterSheet:
@@ -379,8 +384,11 @@ class Krea2CharacterSheet:
                                                  "paint only the head in the mask. What neither shows is invented, differently for each seed"}),
                 "details": ("STRING", {"multiline": True, "default": "", "placeholder": "what the photo doesn't show",
                                        "tooltip": "optional: what the photo doesn't show, e.g. the back of the hair"}),
+                "views": (SHEET_VIEWS, {"default": SHEET_VIEWS[0],
+                                        "tooltip": "the panels from left to right. With three, the full-body figures are about 15% larger; "
+                                                   "the sheet gets the proportions that fit"}),
                 "megapixels": ("FLOAT", {"default": 1.75, "min": 0.25, "max": 4.0, "step": 0.05, "round": 0.01,
-                                         "tooltip": "size of the sheet, always in the same proportions: 1.75 = 1792 x 1024. Extra panels appear well above 2 "
+                                         "tooltip": "size of the sheet: 1.75 = 1792 x 1024 with four views, 1552 x 1184 with three. Extra panels appear well above 2 "
                                                     "(every time at 3); for a larger sheet, upscale the result"}),
                 "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
                                      "tooltip": "width and height are rounded to a multiple of this"}),
@@ -400,12 +408,12 @@ class Krea2CharacterSheet:
     FUNCTION = "prep"
     CATEGORY = "krea2/gg"
     DESCRIPTION = ("Prepares model, conditioning and latent for KSampler to make a character sheet from one photo: "
-                   "portrait, front, side and back view in one picture.")
+                   "a portrait and full-body views (front, side, back) in one picture.")
 
-    def prep(self, model, clip, vae, image, character, body, outfit, details, megapixels, multiple, rebalance, mask=None):
-        latent = nodes.EmptyLatentImage().generate(*sheet_size(megapixels, multiple))[0]
+    def prep(self, model, clip, vae, image, character, body, outfit, details, views, megapixels, multiple, rebalance, mask=None):
+        latent = nodes.EmptyLatentImage().generate(*sheet_size(views, megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
-        positive = engine.grounded_encode(clip, sheet_prompt(character, body, outfit, details), [image], 1024)
+        positive = engine.grounded_encode(clip, sheet_prompt(views, character, body, outfit, details), [image], 1024)
         negative = engine.grounded_encode(clip, "", [image], 1024)
         if rebalance:
             positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
