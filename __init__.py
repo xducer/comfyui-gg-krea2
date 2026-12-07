@@ -384,6 +384,9 @@ class Krea2CharacterSheet:
                                                     "(every time at 3); for a larger sheet, upscale the result"}),
                 "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
                                      "tooltip": "width and height are rounded to a multiple of this"}),
+                "rebalance": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.05,
+                                        "tooltip": "0 = off. Otherwise Conditioning Krea2 Rebalance's default per-layer weights times "
+                                                   "this, on positive and negative; about 0.7-0.8 with the V2 LoRAs, 1.0 with V1.2"}),
             },
             "optional": {
                 "mask": ("MASK", {"tooltip": "the part of the photo to use: paint over the character, clothes included; everything else is hidden. "
@@ -399,11 +402,13 @@ class Krea2CharacterSheet:
     DESCRIPTION = ("Prepares model, conditioning and latent for KSampler to make a character sheet from one photo: "
                    "portrait, front, side and back view in one picture.")
 
-    def prep(self, model, clip, vae, image, character, body, outfit, details, megapixels, multiple, mask=None):
+    def prep(self, model, clip, vae, image, character, body, outfit, details, megapixels, multiple, rebalance, mask=None):
         latent = nodes.EmptyLatentImage().generate(*sheet_size(megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
         positive = engine.grounded_encode(clip, sheet_prompt(character, body, outfit, details), [image], 1024)
         negative = engine.grounded_encode(clip, "", [image], 1024)
+        if rebalance:
+            positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
         # Aligned: a photo beside the sheet acts as one more panel, pushes the back view off the edge and bleeds in there.
         model = engine.patch_model(model, vae, latent, image, None, "fit", 1.0, 1.0, None, POSITIONS[0], POSITIONS[0])
         # With a painted mask the node shows the cut-out; an empty list clears the one from an earlier run.
