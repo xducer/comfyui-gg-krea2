@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased (0.5.0)
+## 0.5.0 (2026-12-07)
 
 - New node **Krea2 Character Sheet**: a portrait and full-body front, side and back views of one character in one picture, from a photo and short texts for the body, outfit and details. `views` chooses between all four and three of them. A mask picks the character out of a busier photo; `megapixels` and `multiple` set the size, and `rebalance` works as in Krea2 Compose. Comes with an example workflow. Krea2 Compose and Krea2 Edit Prep are unchanged.
 
-## 0.4.1 (on GitHub, not yet in the Registry)
+## 0.4.1 (included in 0.5.0)
 
 - The README, both guides, both help panels and both example workflows now say up front that the nodes need the Krea 2 edit LoRAs, with direct download links. Without them only the prompt works properly; reference images come out pasted in, distorted or missing.
 - The example workflows load the LoRAs straight from `ComfyUI/models/loras/`, without a subfolder. The README shows how the two Load LoRA nodes look.

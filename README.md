@@ -103,20 +103,17 @@ Each has a note listing the models it uses, where they go and where to download 
 
 ## What's new
 
-**0.4.1** (on GitHub; ComfyUI Manager and the Registry still install 0.4.0)
+**0.5.0**
+
+- New node **Krea2 Character Sheet**: make a portrait and full-body views from one photo, with a choice of three or four panels. Describe the body, outfit and details; use a mask to select the part of the photo to keep.
+- Size and rebalance controls, a cut-out preview and an example workflow. Requires the Krea 2 edit LoRAs, like the other nodes.
+- Krea2 Compose and Krea2 Edit Prep are unchanged.
+
+**0.4.1** (included in 0.5.0)
 
 - Fixed: in the Nodes 2.0 view, making a Krea2 Compose node taller opened a gap between its rows and the prompt.
 - The README, guides, help panels and example workflows say up front that the edit LoRAs are required, with download links.
 - The example workflows load the LoRAs from `ComfyUI/models/loras/` without a subfolder.
-
-**0.4.0**
-
-Adds Krea2 Compose; existing Krea2 Edit Prep workflows remain compatible.
-
-- New node **Krea2 Compose**: build one picture from a scene, a person to keep and up to four references (outfits, objects, animals), each on its own row with its own strength. See the [guide](docs/compose.md).
-- Type what to keep from an image (`dog`, `face`, `jacket, jeans`) and the rest of it is hidden, or wire a mask. The typed version uses ComfyUI's built-in SAM 3.
-- Example workflows for both nodes in the Templates browser, with their images and a note on the models they need.
-- Krea2 Edit Prep is unchanged.
 
 Earlier versions: see [CHANGELOG.md](CHANGELOG.md).
 
