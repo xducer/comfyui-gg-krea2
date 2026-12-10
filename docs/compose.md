@@ -54,10 +54,12 @@ A mask does the same job as a keep word, without SAM. The identity and reference
 - A painted mask wins over the keep word on the same row.
 - An empty mask (nothing painted) means the whole image, so leaving `MASK` connected is safe. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
 - Only the masked part is used; the rest is hidden.
-- On the **identity**, paint the head with its hair and the shoulders: the face alone gives a weaker likeness. A keep word works differently there: the node keeps the head and shoulders around what SAM finds.
-- Leave unpainted what the prompt should replace, such as eye make-up: the model then takes it from the prompt. Unpainted hair comes out bald unless the prompt describes hair.
-- Name a background in the prompt when the identity is masked, or the grey around it can become the backdrop.
-- Paint the person, not the background: with the background painted the model tends to copy the photo as it is, grey holes included.
+- Leave unpainted what the prompt should replace, such as eye make-up: the model then takes it from the prompt.
+- On the **identity**:
+  - Paint the head with its hair and the shoulders: the face alone gives a weaker likeness. Unpainted hair comes out bald unless the prompt describes hair.
+  - Paint the person, not the background: with the background painted the model tends to copy the photo as it is, grey holes included.
+  - Name a background in the prompt, or the grey around the person can become the backdrop.
+  - A keep word works differently here: the node keeps the head and shoulders around what SAM finds.
 
 This is different from Krea2 Edit Prep, where a mask only limits where an image's boost applies.
 
