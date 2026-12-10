@@ -370,13 +370,14 @@ def sheet_size(views, megapixels, multiple):
 
 def same_shape(images):
     # The frontend gives pictures of different shapes square cells, which fill half the node's picture strip:
-    # the previews get one height and grey sides up to one width.
+    # the previews get one height and grey sides up to one width, at most 1024 pixels on the long side.
     if len(images) < 2:
         return images
-    height = max(im.shape[1] for im in images)
-    images = [comfy.utils.common_upscale(im.movedim(-1, 1), round(im.shape[2] * height / im.shape[1]), height, "bilinear", "disabled").movedim(1, -1)
+    aspect = max(im.shape[2] / im.shape[1] for im in images)
+    height = max(1, min(max(im.shape[1] for im in images), round(1024 / max(aspect, 1))))
+    width = max(1, round(height * aspect))
+    images = [comfy.utils.common_upscale(im.movedim(-1, 1), max(1, min(width, round(im.shape[2] * height / im.shape[1]))), height, "bilinear", "disabled").movedim(1, -1)
               for im in images]
-    width = max(im.shape[2] for im in images)
     return [F.pad(im, (0, 0, (width - im.shape[2]) // 2, (width - im.shape[2] + 1) // 2), value=0.5) for im in images]
 
 
