@@ -24,7 +24,7 @@ The green output on the identity row and on each reference row is the mask used 
 
 Any node that outputs a mask works: a painted mask, Mask by Touch, or the keep fields below.
 
-- `identity_mask`: only the masked part is used; the rest is hidden. Paint the head with its hair and the shoulders: the face alone gives a weaker likeness. Leave unpainted what the prompt should replace, such as eye make-up; unpainted hair comes out bald unless the prompt describes hair. Name a background in the prompt, or the grey around the masked identity can become the backdrop. With `identity_keep` instead, the node keeps the head and shoulders around what SAM finds; on a character sheet `head` picks the portrait.
+- `identity_mask`: only the masked part is used; the rest is hidden. Paint the head with its hair and the shoulders: the face alone gives a weaker likeness. Leave unpainted what the prompt should replace, such as eye make-up; unpainted hair comes out bald unless the prompt describes hair. Name a background in the prompt, or the grey around the masked identity can become the backdrop. Paint the person, not the background: with the background painted the model tends to copy the photo as it is, grey holes included. With `identity_keep` instead, the node keeps the head and shoulders around what SAM finds; on a character sheet `head` picks the portrait.
 - `reference_N_mask`: only the masked part is used; the rest is hidden. Mask the clothes when someone else wears them, or that person replaces the identity.
 - An empty mask means the whole image. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
 
