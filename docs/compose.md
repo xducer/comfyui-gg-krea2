@@ -7,6 +7,9 @@
 >
 > **Optional, for the keep fields:** [`sam3.1_multiplex_fp16.safetensors`](https://huggingface.co/Comfy-Org/sam3.1/blob/main/checkpoints/sam3.1_multiplex_fp16.safetensors) in `ComfyUI/models/checkpoints`. Without it, typing what to keep doesn't work; wired masks and everything else do. See [Keep fields](#keep-fields).
 
+> [!NOTE]
+> **New in 0.6.1:** a mask painted on the identity is used as painted, like the masks on the references. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders; see [Masks](#masks).
+
 This is the full guide. For installation and the models you need, see the [README](../README.md). The node also has a short built-in reference: select it and click the info button in the toolbar above it.
 
 ![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with braided pigtails, a grey-haired man, a dog with a red scarf, a white fluffy sofa in an ice landscape, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, sofa, man, and pajamas, t-shirt. Three Preview Mask nodes show the dog, the sofa and the clothes cut out in white. The result shows the woman, wearing the t-shirt and pajamas, and the man on the white sofa in the penthouse, with the dog in front of them.](../assets/readme/compose.png)
@@ -50,8 +53,10 @@ A mask does the same job as a keep word, without SAM. The identity and reference
 
 - A painted mask wins over the keep word on the same row.
 - An empty mask (nothing painted) means the whole image, so leaving `MASK` connected is safe. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
-- On a **reference**, only the masked part is used; the rest is hidden.
-- On the **identity**, the mask marks where the head is. The node keeps the box around it, grown to head and shoulders, with everything inside it.
+- Only the masked part is used; the rest is hidden.
+- On the **identity**, paint the head with its hair and the shoulders: the face alone gives a weaker likeness. A keep word works differently there: the node keeps the head and shoulders around what SAM finds.
+- Leave unpainted what the prompt should replace, such as eye make-up: the model then takes it from the prompt. Unpainted hair comes out bald unless the prompt describes hair.
+- Name a background in the prompt when the identity is masked, or the grey around it can become the backdrop.
 
 This is different from Krea2 Edit Prep, where a mask only limits where an image's boost applies.
 

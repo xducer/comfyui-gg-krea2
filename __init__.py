@@ -222,14 +222,15 @@ class Krea2Compose:
     def INPUT_TYPES(cls):
         optional = {
             "scene": ("IMAGE", {"tooltip": "the place; its layout is kept"}),
-            "identity": ("IMAGE", {"tooltip": "the person to keep: a portrait, or a character sheet with identity_mask on the head"}),
-            "identity_mask": ("MASK", {"tooltip": "the head; the node keeps the head and shoulders around it"}),
-            "identity_keep": ("STRING", {"default": "", "tooltip": "instead of a mask: what SAM should find, e.g. head"}),
+            "identity": ("IMAGE", {"tooltip": "the person to keep: a portrait, or a character sheet with head as the keep word"}),
+            "identity_mask": ("MASK", {"tooltip": "the part to use, as painted; everything else is hidden. Paint the head with hair and "
+                                                   "shoulders: the face alone gives a weaker likeness. A painted mask wins over identity_keep"}),
+            "identity_keep": ("STRING", {"default": "", "tooltip": "instead of a mask: what SAM should find, e.g. head; the node keeps the head and shoulders around it"}),
         }
         for i in range(1, 5):
             optional[f"reference_{i}"] = ("IMAGE", {"tooltip": "an outfit, object or animal to include; its layout is free"})
             optional[f"reference_{i}_mask"] = ("MASK", {"tooltip": "the part to use; everything else is hidden. "
-                                                                 "Mask the clothes when someone else wears them"})
+                                                                 "Mask the clothes when someone else wears them. A painted mask wins over the keep word"})
             optional[f"reference_{i}_strength"] = ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
                                                              "tooltip": "how much this reference counts: below 1 it is followed more loosely, "
                                                                         "above about 2 nothing more changes; 0 leaves it out"})
@@ -300,8 +301,11 @@ class Krea2Compose:
         if scene is not None and scene_fit == SCENE_FITS[0]:
             scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
         used, sam = [torch.zeros(1, 64, 64)] * 5, []
-        if identity is not None:
-            identity, used[0] = identity_crop(identity, keep_mask(identity, identity_mask, identity_keep, sam_checkpoint, sam))
+        if identity is not None and identity_mask is not None and identity_mask.any():
+            # A painted mask is used as painted, as on a reference; a keep word only finds the head to keep head and shoulders around.
+            identity, used[0] = cut_out(identity, identity_mask)
+        elif identity is not None:
+            identity, used[0] = identity_crop(identity, keep_mask(identity, None, identity_keep, sam_checkpoint, sam))
         grounded = [image for image in (scene, identity) if image is not None]
         strengths = [1.0] * len(grounded)
         for i in range(1, 5):

@@ -103,6 +103,10 @@ Each has a note listing the models it uses, where they go and where to download 
 
 ## What's new
 
+**0.6.1**
+
+- Krea2 Compose: a mask painted on the identity is now used as painted, like the masks on the references; the rest of the picture is hidden. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders for the best likeness. A keep word on the identity works as before.
+
 **0.6.0**
 
 - Krea2 Character Sheet: an optional outfit picture. The character wears the clothes from it, laid out flat, on a mannequin or worn by someone else; mask the clothes in `outfit_mask` when someone wears them.

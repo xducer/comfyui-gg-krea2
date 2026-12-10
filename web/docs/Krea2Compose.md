@@ -18,13 +18,13 @@ Turns an identity image, a scene and up to four references into `model`, `positi
 
 ## Mask outputs
 
-The green output on the identity row and on each reference row is the mask used for that image (the scene row has none): white is the area kept, and all white means no mask (everything is kept). For the identity it is the head-and-shoulders box. Connect a Preview Mask to check.
+The green output on the identity row and on each reference row is the mask used for that image (the scene row has none): white is the area kept, and all white means no mask (everything is kept). For the identity with a keep word it is the head-and-shoulders box. Connect a Preview Mask to check.
 
 ## Masks
 
 Any node that outputs a mask works: a painted mask, Mask by Touch, or the keep fields below.
 
-- `identity_mask`: mask the head. The node keeps the box around it, grown to head and shoulders, with everything inside it; a head alone gives a weaker likeness. On a character sheet this picks the portrait.
+- `identity_mask`: only the masked part is used; the rest is hidden. Paint the head with its hair and the shoulders: the face alone gives a weaker likeness. Leave unpainted what the prompt should replace, such as eye make-up; unpainted hair comes out bald unless the prompt describes hair. Name a background in the prompt, or the grey around the masked identity can become the backdrop. With `identity_keep` instead, the node keeps the head and shoulders around what SAM finds; on a character sheet `head` picks the portrait.
 - `reference_N_mask`: only the masked part is used; the rest is hidden. Mask the clothes when someone else wears them, or that person replaces the identity.
 - An empty mask means the whole image. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
 
