@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+- Krea2 Character Sheet: optional `outfit_image` and `outfit_mask`. The character wears the clothes from the picture, laid out, on a mannequin or worn by someone else (mask the clothes then); `outfit` can add what the picture doesn't show. The node shows both masked parts after a run.
+
 ## 0.5.0 (2026-12-10)
 
 - New node **Krea2 Character Sheet**: a portrait and full-body front, side and back views of one character in one picture, from a photo and short texts for the body, outfit and details. `views` chooses between all four and three of them. A mask picks the character out of a busier photo; `megapixels` and `multiple` set the size, and `rebalance` works as in Krea2 Compose. Comes with an example workflow. Krea2 Compose and Krea2 Edit Prep are unchanged.

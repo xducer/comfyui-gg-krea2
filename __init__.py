@@ -347,12 +347,14 @@ SHEET_PROMPT = """Character turnaround sheet in {shape}: {count} equal vertical 
 {bodies}: identical scale, feet on the same baseline, equal spacing, the same neutral standing pose with arms hanging relaxed, hands beside the thighs, feet hip-width apart. Calm neutral expression, lips closed, looking straight into the lens in panels 1 and 2."""
 
 
-def sheet_prompt(views, character, body, outfit, details):
+def sheet_prompt(views, character, body, outfit, details, outfit_image=False):
     character = " ".join(character.split()) or "person"
     views = views.split(", ")
     panels = [f"Panel {i}" + (" " if view == "portrait" else "") + SHEET_PANELS[view].replace("{character}", character) for i, view in enumerate(views, 1)]
     shape, count, bodies = ("16:9 landscape", "four", "Panels 2 to 4") if len(views) == 4 else ("landscape format", "three", "Panels 2 and 3")
     prompt = SHEET_PROMPT.format(shape=shape, count=count, panels="\n".join(panels), bodies=bodies)
+    if outfit_image:
+        outfit = "the clothes shown in the second image" + (f"; {outfit.strip()}" if outfit.strip() else "")
     for label, text in ((f"Body of the {character}", body), ("Outfit, the same in every panel", outfit), ("Details", details)):
         if text.strip():
             prompt += f"\n\n{label}: {text.strip()}"
@@ -364,6 +366,18 @@ def sheet_size(views, megapixels, multiple):
     ratio = (7 * len(views.split(", ")), 16)
     scale = math.sqrt(megapixels * 1024 * 1024 / (ratio[0] * ratio[1]))
     return tuple(max(1, round(side * scale / multiple)) * multiple for side in ratio)
+
+
+def same_shape(images):
+    # The frontend gives pictures of different shapes square cells, which fill half the node's picture strip:
+    # the previews get one height and grey sides up to one width.
+    if len(images) < 2:
+        return images
+    height = max(im.shape[1] for im in images)
+    images = [comfy.utils.common_upscale(im.movedim(-1, 1), round(im.shape[2] * height / im.shape[1]), height, "bilinear", "disabled").movedim(1, -1)
+              for im in images]
+    width = max(im.shape[2] for im in images)
+    return [F.pad(im, (0, 0, (width - im.shape[2]) // 2, (width - im.shape[2] + 1) // 2), value=0.5) for im in images]
 
 
 class Krea2CharacterSheet:
@@ -380,8 +394,8 @@ class Krea2CharacterSheet:
                 "body": ("STRING", {"multiline": True, "default": "", "placeholder": "build and height",
                                     "tooltip": "optional: build and height, e.g. heavyset with a big round belly, about 1.75 m tall. Wins over the build the photo suggests"}),
                 "outfit": ("STRING", {"multiline": True, "default": "", "placeholder": "every garment, down to the shoes",
-                                      "tooltip": "every garment with its colour, down to the shoes. Clothes the photo shows stay on: to change them, "
-                                                 "paint only the head in the mask. What neither shows is invented, differently for each seed"}),
+                                      "tooltip": "every garment with its colour, down to the shoes, or what to add to the outfit picture. Clothes the photo shows stay on: "
+                                                 "to change them, paint only the head in the mask. What nothing shows is invented, differently for each seed"}),
                 "details": ("STRING", {"multiline": True, "default": "", "placeholder": "what the photo doesn't show",
                                        "tooltip": "optional: what the photo doesn't show, e.g. the back of the hair"}),
                 "views": (SHEET_VIEWS, {"default": SHEET_VIEWS[0],
@@ -399,6 +413,10 @@ class Krea2CharacterSheet:
             "optional": {
                 "mask": ("MASK", {"tooltip": "the part of the photo to use: paint over the character, clothes included; everything else is hidden. "
                                              "Only the head = the clothes are left out too. Nothing painted = the whole photo"}),
+                "outfit_image": ("IMAGE", {"tooltip": "optional: a picture of the clothes to wear, laid out, on a mannequin or worn by someone. "
+                                                      "Paint only the head in the photo's mask, or the photo's clothes mix in"}),
+                "outfit_mask": ("MASK", {"tooltip": "the part of the outfit picture to use. When someone wears the clothes, paint over the clothes "
+                                                    "only: unmasked, that person replaces the character in the full-body views"}),
             },
         }
 
@@ -410,17 +428,22 @@ class Krea2CharacterSheet:
     DESCRIPTION = ("Prepares model, conditioning and latent for KSampler to make a character sheet from one photo: "
                    "a portrait and full-body views (front, side, back) in one picture.")
 
-    def prep(self, model, clip, vae, image, character, body, outfit, details, views, megapixels, multiple, rebalance, mask=None):
+    def prep(self, model, clip, vae, image, character, body, outfit, details, views, megapixels, multiple, rebalance,
+             mask=None, outfit_image=None, outfit_mask=None):
         latent = nodes.EmptyLatentImage().generate(*sheet_size(views, megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
-        positive = engine.grounded_encode(clip, sheet_prompt(views, character, body, outfit, details), [image], 1024)
-        negative = engine.grounded_encode(clip, "", [image], 1024)
+        grounded = [image]
+        if outfit_image is not None:
+            grounded.append(cut_out(outfit_image, outfit_mask)[0])
+        positive = engine.grounded_encode(clip, sheet_prompt(views, character, body, outfit, details, outfit_image is not None), grounded, 1024)
+        negative = engine.grounded_encode(clip, "", grounded, 1024)
         if rebalance:
             positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
         # Aligned: a photo beside the sheet acts as one more panel, pushes the back view off the edge and bleeds in there.
         model = engine.patch_model(model, vae, latent, image, None, "fit", 1.0, 1.0, None, POSITIONS[0], POSITIONS[0])
-        # With a painted mask the node shows the cut-out; an empty list clears the one from an earlier run.
-        preview = nodes.PreviewImage().save_images(image)["ui"] if image is not photo else {"images": []}
+        # The node shows the cut-outs of painted masks; an empty list clears those from an earlier run.
+        cut = [im for im, original in ((image, photo), (grounded[-1], outfit_image)) if original is not None and im is not original]
+        preview = {"images": [shown for im in same_shape(cut) for shown in nodes.PreviewImage().save_images(im)["ui"]["images"]]}
         return {"ui": preview, "result": (model, positive, negative, latent)}
 
 

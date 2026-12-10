@@ -12,11 +12,17 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 
 **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on, under or over the outfit you describe; hidden by the mask they are gone, and the sheet follows `outfit`. To keep them, paint them too.
 
+## The outfit picture
+
+**outfit_image** (optional): a picture of the clothes, laid out flat, on a mannequin or worn by someone. The sheet dresses the character in them; `outfit` can add what the picture doesn't show, such as trousers and shoes for a jacket on its own. Paint only the head in the photo's `mask`, as above, or the photo's clothes mix in.
+
+**outfit_mask**: the part of the outfit picture to use. **When someone wears the clothes, paint over the clothes only**: unmasked, that person replaces your character in the full-body views. After a run the node shows the parts it used.
+
 ## Fields
 
 - **character**: who it is, in a few words without *a* or *the*: `woman`, `young Viking`.
 - **body**: build and height, e.g. `heavyset, big round belly, about 1.75 m tall`. It wins over the build the photo suggests; the portrait keeps the face as it is in the photo. Empty = the model decides.
-- **outfit**: every garment with its colour, down to the shoes. Clothes visible in the photo stay on unless you mask them out (see above); anything neither shown nor described is invented, differently for each seed, and can differ between the views.
+- **outfit**: every garment with its colour, down to the shoes. With an outfit picture, only what to add to it. Clothes visible in the photo stay on unless you mask them out (see above); anything neither shown nor described is invented, differently for each seed, and can differ between the views.
 - **details**: what the photo doesn't show, e.g. `the back of the hair is clipped short and dark`. Small details are not followed on every seed: make a few sheets and pick the one that has them right.
 - **views**: the panels from left to right. With three, the full-body figures are about 15% larger and broad bodies have more room. *Portrait, front, back* shows the whole outfit; leaving out the side view also avoids one-sided details ending up on the wrong side.
 - **megapixels**: size of the sheet; 1.75 is 1792 × 1024 with four views and 1552 × 1184 with three. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.

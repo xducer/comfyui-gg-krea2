@@ -51,7 +51,7 @@ Takes zero, one or two images: no image is text-to-image, one is a single-image 
 
 *The same settings with `views` set to "portrait, front, back".*
 
-Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. `views` can leave out the side or the back, which makes the figures larger. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes.
+Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. `views` can leave out the side or the back, which makes the figures larger. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes. To dress the character in clothes from a picture, connect it to `outfit_image`; if someone wears them, mask the clothes in `outfit_mask`.
 
 Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field.
 
