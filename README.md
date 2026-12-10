@@ -117,6 +117,10 @@ Each has a note listing the models it uses, where they go and where to download 
 
 Earlier versions: see [CHANGELOG.md](CHANGELOG.md).
 
+## Feedback
+
+If the nodes are useful to you, a star on [GitHub](https://github.com/xducer/comfyui-gg-krea2) helps others find them. Bug reports and ideas are welcome in the [issues](https://github.com/xducer/comfyui-gg-krea2/issues).
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE). Versions up to 0.2.1 were Apache-2.0.
