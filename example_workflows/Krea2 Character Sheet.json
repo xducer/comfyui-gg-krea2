@@ -1,8 +1,8 @@
 {
  "id": "b1a18e17-1a05-4b6c-9241-8f666afe5c80",
  "revision": 0,
- "last_node_id": 6548,
- "last_link_id": 103804,
+ "last_node_id": 6549,
+ "last_link_id": 103805,
  "nodes": [
   {
    "id": 63,
@@ -251,7 +251,7 @@
     }
    },
    "widgets_values": [
-    45,
+    42,
     "fixed",
     8,
     1,
@@ -260,7 +260,7 @@
     1
    ],
    "widgets_values_named": {
-    "seed": 45,
+    "seed": 42,
     "control_after_generate": "fixed",
     "steps": 8,
     "cfg": 1,
@@ -615,10 +615,10 @@
     }
    },
    "widgets_values": [
-    "# Workflow for **Krea2 Character Sheet** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n> **Required: the two edit LoRAs in section 2.** Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nPut both in `ComfyUI/models/loras/`. If you keep them in a subfolder, reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n* **Alternative: Identity Edit V1.2.** `krea2_identity_edit_v1_2.safetensors`. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors). This is the older identity LoRA, which also works with this node. If used, use it **instead of** the two V2 LoRAs, at strength 1.0: bypass both V2 Load LoRA nodes and load this one. It is under the Krea 2 Community License, not the V2 LoRAs' non-commercial terms.\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example picture\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image node starts out empty. The picture this workflow uses is in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy it to `ComfyUI/input/` and press R, or choose your own photo in the Load Image node. **Then paint the head** as described in the Info note, step 3: this workflow gives the man new clothes.\n"
+    "# Workflow for **Krea2 Character Sheet** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n> **Required: the two edit LoRAs in section 2.** Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nPut both in `ComfyUI/models/loras/`. If you keep them in a subfolder, reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n* **Alternative: Identity Edit V1.2.** `krea2_identity_edit_v1_2.safetensors`. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors). This is the older identity LoRA, which also works with this node. If used, use it **instead of** the two V2 LoRAs, at strength 1.0: bypass both V2 Load LoRA nodes and load this one. It is under the Krea 2 Community License, not the V2 LoRAs' non-commercial terms.\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example pictures\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The two pictures this workflow uses, `genface.png` and `outfit.png`, are in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy them to `ComfyUI/input/` and press R, or choose your own in the Load Image nodes. **Then paint the man's head** as described in the Info note, step 3: this workflow dresses him in the clothes from `outfit.png`.\n"
    ],
    "widgets_values_named": {
-    "text": "# Workflow for **Krea2 Character Sheet** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n> **Required: the two edit LoRAs in section 2.** Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nPut both in `ComfyUI/models/loras/`. If you keep them in a subfolder, reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n* **Alternative: Identity Edit V1.2.** `krea2_identity_edit_v1_2.safetensors`. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors). This is the older identity LoRA, which also works with this node. If used, use it **instead of** the two V2 LoRAs, at strength 1.0: bypass both V2 Load LoRA nodes and load this one. It is under the Krea 2 Community License, not the V2 LoRAs' non-commercial terms.\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example picture\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image node starts out empty. The picture this workflow uses is in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy it to `ComfyUI/input/` and press R, or choose your own photo in the Load Image node. **Then paint the head** as described in the Info note, step 3: this workflow gives the man new clothes.\n"
+    "text": "# Workflow for **Krea2 Character Sheet** from [GG Krea2](https://github.com/xducer/comfyui-gg-krea2).\n\n> **Required: the two edit LoRAs in section 2.** Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\n## Models used in this workflow and where they go\n\n## 1. Diffusion model\n\n* **File:** `Krea2_Turbo_convrot_int8mixed.safetensors`\n* **Folder:** `ComfyUI/models/diffusion_models/` *(or `ComfyUI/models/unet/`)*\n* **Node setting:** `weight_dtype: default`\n* **Download page:** [Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8](https://huggingface.co/Winnougan/Krea-2-Base-Turbo-NVFP4-FP8-INT8/blob/main/Krea2_Turbo_convrot_int8mixed.safetensors) (community quantization)\n\n## 2. Edit LoRAs\n\nPut both in `ComfyUI/models/loras/`. If you keep them in a subfolder, reselect them in the Load LoRA nodes. Free for personal and non-commercial use; see the download page for commercial terms.\n\n* **General Edit:** `krea2_general_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_general_edit_v2.safetensors)\n* **Identity Edit:** `krea2_identity_edit_v2.safetensors`, strength 0.50. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v2.safetensors)\n\n* **Alternative: Identity Edit V1.2.** `krea2_identity_edit_v1_2.safetensors`. [Download page](https://huggingface.co/conradlocke/krea2-identity-edit/blob/main/krea2_identity_edit_v1_2.safetensors). This is the older identity LoRA, which also works with this node. If used, use it **instead of** the two V2 LoRAs, at strength 1.0: bypass both V2 Load LoRA nodes and load this one. It is under the Krea 2 Community License, not the V2 LoRAs' non-commercial terms.\n\n## 3. Text encoder\n\n* **File:** `qwen3vl_4b_bf16.safetensors`\n* **Folder:** `ComfyUI/models/text_encoders/` *(or `ComfyUI/models/clip/`)*\n* **Node settings:** `type: krea2`, `device: default`\n* **Download page:** [Kutches/Kr3a](https://huggingface.co/Kutches/Kr3a/blob/main/qwen3vl_4b_bf16.safetensors) (community upload)\n\n## 4. VAE\n\n* **File:** `qwen_image_vae.safetensors`\n* **Folder:** `ComfyUI/models/vae/`\n* **Download page:** [Comfy-Org/Qwen-Image](https://huggingface.co/Comfy-Org/Qwen-Image/blob/main/split_files/vae/qwen_image_vae.safetensors)\n\nRestart ComfyUI after adding files.\n\n## Example pictures\n\nComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The two pictures this workflow uses, `genface.png` and `outfit.png`, are in `ComfyUI/custom_nodes/comfyui-gg-krea2/example_workflows/input/`. Copy them to `ComfyUI/input/` and press R, or choose your own in the Load Image nodes. **Then paint the man's head** as described in the Info note, step 3: this workflow dresses him in the clothes from `outfit.png`.\n"
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -648,10 +648,10 @@
     }
    },
    "widgets_values": [
-    "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
+    "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. With an outfit picture, as in this workflow, only what to add to it, or nothing. What is neither described nor shown is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar mix in with the clothes from the outfit picture.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## 4. Add an outfit picture (optional)\n\nConnect a picture of the clothes to `outfit_image`, as the second Load Image does here. It can show them laid out flat, on a mannequin or worn by someone. The character wears them; `outfit` can add what the picture doesn't show, such as shoes for a jacket on its own.\n\n* **Worn by someone:** paint over the clothes only in that Load Image's mask and connect its MASK to `outfit_mask`. Unmasked, that person replaces your character in the full-body views.\n* After a run the node shows the masked parts it used.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
    ],
    "widgets_values_named": {
-    "text": "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. What is neither described nor in the photo is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar stay on.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
+    "text": "# Making a character sheet\n\n> **Needs the edit LoRAs** in the two Load LoRA nodes (see the Models note). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.\n\nOne photo and a few words give one picture with several views of the same character: portrait, front, side and back. The layout, pose, light and grey background are built in.\n\n## 1. Choose a photo\n\nUse a clear photo with a calm expression and lips closed: an open mouth carries over to the sheet. The face can fill the photo; the body comes from your text.\n\n## 2. Describe the character\n\n* **character:** who it is, in a few words: `woman`, `young Viking`\n* **body:** build and height: `slim, about 1.80 m tall`. It wins over the build the photo suggests.\n* **outfit:** every garment with its colour, down to the shoes: `white t-shirt, black shorts, white sneakers`. With an outfit picture, as in this workflow, only what to add to it, or nothing. What is neither described nor shown is invented, differently for each seed.\n* **details:** what the photo doesn't show, such as the back of the hair, or a print on the clothes as in this workflow.\n\n## 3. Paint a mask\n\n**In this workflow, paint the man's head before you run.** Without it his cardigan and plaid collar mix in with the clothes from the outfit picture.\n\nRight-click the Load Image node and choose **Open in MaskEditor**. Paint over what you want to use and save. The rest of the photo is hidden, and after a run the node shows the part it used.\n\n* **To change the clothes, paint only the head.** Clothes the photo shows tend to stay on otherwise.\n* **To keep the clothes,** paint them too.\n* **More than one person in the photo:** paint only the one you want.\n* A connected mask with nothing painted is ignored, so it is safe to leave wired.\n\n## 4. Add an outfit picture (optional)\n\nConnect a picture of the clothes to `outfit_image`, as the second Load Image does here. It can show them laid out flat, on a mannequin or worn by someone. The character wears them; `outfit` can add what the picture doesn't show, such as shoes for a jacket on its own.\n\n* **Worn by someone:** paint over the clothes only in that Load Image's mask and connect its MASK to `outfit_mask`. Unmasked, that person replaces your character in the full-body views.\n* After a run the node shows the masked parts it used.\n\n## Views, size and rebalance\n\n`views` chooses the panels. With three, the figures are about 15% larger and broad bodies have more room.\n\n`megapixels` makes the sheet smaller or larger; 1.75 is 1792 x 1024 with four views and 1552 x 1184 with three. 1 to 2 works well. Well above that the model adds extra panels: upscale the finished sheet instead.\n\nConnect the node's **latent** output to the KSampler. It already has the right size, so no Empty Latent Image is needed.\n\n`rebalance` is optional per-layer weights for the prompt; 0 is off. Try 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.\n\n## Tips\n\n* Small details are not followed on every seed. Make a few sheets and pick the best one.\n* If an arm is cut off at the edge, try another seed or three views.\n* Check one-sided details, such as a tattoo, in every view before you use the sheet as a reference for video.\n\n## More\n\nKrea2 Character Sheet is part of **GG Krea2**: [github.com/xducer/comfyui-gg-krea2](https://github.com/xducer/comfyui-gg-krea2). To install, search for **GG Krea2** in ComfyUI Manager.\n\nThe node also has built-in help with a line on each field: select it and click the info button in the toolbar above it."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -668,7 +668,7 @@
     330
    ],
    "flags": {},
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "inputs": [
     {
@@ -736,7 +736,7 @@
    ],
    "size": [
     270,
-    430
+    470
    ],
    "flags": {},
    "order": 9,
@@ -772,6 +772,20 @@
      "shape": 7,
      "type": "MASK",
      "link": 103800
+    },
+    {
+     "localized_name": "outfit_image",
+     "name": "outfit_image",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 103805
+    },
+    {
+     "localized_name": "outfit_mask",
+     "name": "outfit_mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
     },
     {
      "localized_name": "character",
@@ -893,9 +907,9 @@
    "widgets_values": [
     "person",
     "slim build",
-    "black shorts and a white short sleeved shirt, red tie",
-    "red text \"GG Krea2\" on the back of the shirt",
-    "portrait, front, side, back",
+    "",
+    "red text \"GG Krea2\" on his back",
+    "portrait, front, back",
     1.75,
     16,
     0
@@ -903,15 +917,84 @@
    "widgets_values_named": {
     "character": "person",
     "body": "slim build",
-    "outfit": "black shorts and a white short sleeved shirt, red tie",
-    "details": "red text \"GG Krea2\" on the back of the shirt",
-    "views": "portrait, front, side, back",
+    "outfit": "",
+    "details": "red text \"GG Krea2\" on his back",
+    "views": "portrait, front, back",
     "megapixels": 1.75,
     "multiple": 16,
     "rebalance": 0
    },
    "color": "#223",
    "bgcolor": "#335"
+  },
+  {
+   "id": 6549,
+   "type": "LoadImage",
+   "pos": [
+    260,
+    480
+   ],
+   "size": [
+    230,
+    330
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "choose file to upload",
+     "name": "upload",
+     "type": "IMAGEUPLOAD",
+     "widget": {
+      "name": "upload"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      103805
+     ]
+    },
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": []
+    }
+   ],
+   "properties": {
+    "cnr_id": "comfy-core",
+    "ver": "0.43.0",
+    "Node name for S&R": "LoadImage",
+    "ue_properties": {
+     "widget_ue_connectable": {},
+     "input_ue_unconnectable": {},
+     "version": "7.8"
+    }
+   },
+   "widgets_values": [
+    "outfit.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "outfit.png",
+    "upload": "image"
+   }
   }
  ],
  "links": [
@@ -1026,6 +1109,14 @@
    70,
    3,
    "LATENT"
+  ],
+  [
+   103805,
+   6549,
+   0,
+   6548,
+   5,
+   "IMAGE"
   ]
  ],
  "groups": [],

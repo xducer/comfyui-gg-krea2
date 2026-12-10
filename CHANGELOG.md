@@ -3,6 +3,7 @@
 ## 0.6.0 (unreleased)
 
 - Krea2 Character Sheet: optional `outfit_image` and `outfit_mask`. The character wears the clothes from the picture, laid out, on a mannequin or worn by someone else (mask the clothes then); `outfit` can add what the picture doesn't show. The node shows both masked parts after a run.
+- The Character Sheet example workflow uses an outfit picture, `outfit.png`, and three views.
 
 ## 0.5.0 (2026-12-10)
 
