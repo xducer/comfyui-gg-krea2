@@ -47,9 +47,9 @@ Takes zero, one or two images: no image is text-to-image, one is a single-image 
 
 *One photo, one outfit picture, four views. Only the head is painted in the mask, so the clothes come from the outfit picture.*
 
-![The same workflow with views set to portrait, front, back: the sheet has three panels, and the full-body figures are larger.](assets/readme/character-sheet-3-views.png)
+![A Krea2 Character Sheet workflow with another subject: a Load Image node holds a portrait of a woman with very large lips, painted everywhere except her eyes, and a Stitch Images node joins two outfit photos, a red and green Christmas outfit with a hooded cape and red platform boots, into one outfit picture. The fields say person; extremely large lips, absurd; a hooded Christmas outfit with red and brown bow knots, thick white faux fur trim and a knitted crop top; and silvery glitter eyeshadow, excessive eyeliner, red nail polish. With views set to portrait, front, side at 2.80 megapixels, the sheet has three panels: a close-up and full-body front and side views of her in that outfit, with silver eyeshadow.](assets/readme/character-sheet-3-views.png)
 
-*The same settings with `views` set to "portrait, front, back", as in the example workflow.*
+*Three views, portrait, front and side, at 2.8 MP. Her eyes are left unpainted, so the silver eyeshadow comes from `details`; the outfit picture is two photos stitched together.*
 
 Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. `views` can leave out the side or the back, which makes the figures larger. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes. To dress the character in clothes from a picture, connect it to `outfit_image`; if someone wears them, mask the clothes in `outfit_mask`.
 
