@@ -339,7 +339,8 @@ class Krea2Compose:
         return (model, positive, negative, *used, latent)
 
 
-SHEET_VIEWS = ["portrait, front, side, back", "portrait, front, back", "portrait, front, side"]
+HEAD_VIEWS = "head: front, three-quarter, side"
+SHEET_VIEWS = ["portrait, front, side, back", "portrait, front, back", "portrait, front, side", HEAD_VIEWS]
 SHEET_PANELS = {"portrait": "(far left): tight head-and-shoulders close-up of the {character}, the face filling the panel, cropped at the collarbones, not a full body.",
                 "front": ": the same {character}, full body head to feet, front view, facing the camera.",
                 "side": ": the same {character}, full body, strict side profile facing screen right.",
@@ -351,12 +352,26 @@ SHEET_PROMPT = """Character turnaround sheet in {shape}: {count} equal vertical 
 {bodies}: identical scale, feet on the same baseline, equal spacing, the same neutral standing pose with arms hanging relaxed, hands beside the thighs, feet hip-width apart. Calm neutral expression, lips closed, looking straight into the lens in panels 1 and 2."""
 
 
+# Head and neck only, and nothing named that should stay out: "no shoulders, no hands" gave necks cut off in mid-air and kept no
+# hands out. A steady turn (front, 45, 90 degrees) keeps the profile a profile and the three-quarter view facing the same way.
+HEAD_PROMPT = """Head turnaround sheet in wide landscape format: three equal vertical panels in a single row, separated by thin light-gray gutters, all three panels on one shared plain neutral mid-gray studio background (about 18% gray), photorealistic, like a real film make-up test shot in a studio.
+
+Panel 1 (far left): tight close-up of the head and neck of the {character}, front view, facing the camera, looking straight into the lens.
+Panel 2: the same {character}, head and neck, three-quarter view, head turned 45 degrees toward screen right, both eyes visible.
+Panel 3: the same {character}, head and neck, exact side profile seen from a camera at 90 degrees, the nose pointing at the right edge of the panel, the far eye and the far cheek hidden.
+All three panels: identical scale, eyes on the same level, the head filling the panel, cropped at the base of the neck. Calm neutral expression, lips closed. Nothing but the head and neck is in the frame."""
+
+
 def sheet_prompt(views, character, body, outfit, details, outfit_image=False):
     character = " ".join(character.split()) or "person"
-    views = views.split(", ")
-    panels = [f"Panel {i}" + (" " if view == "portrait" else "") + SHEET_PANELS[view].replace("{character}", character) for i, view in enumerate(views, 1)]
-    shape, count, bodies = ("16:9 landscape", "four", "Panels 2 to 4") if len(views) == 4 else ("landscape format", "three", "Panels 2 and 3")
-    prompt = SHEET_PROMPT.format(shape=shape, count=count, panels="\n".join(panels), bodies=bodies)
+    if views == HEAD_VIEWS:
+        # Clothes and build below the neck widen the frame and bring in hands: only the details are added.
+        prompt, body, outfit, outfit_image = HEAD_PROMPT.replace("{character}", character), "", "", False
+    else:
+        views = views.split(", ")
+        panels = [f"Panel {i}" + (" " if view == "portrait" else "") + SHEET_PANELS[view].replace("{character}", character) for i, view in enumerate(views, 1)]
+        shape, count, bodies = ("16:9 landscape", "four", "Panels 2 to 4") if len(views) == 4 else ("landscape format", "three", "Panels 2 and 3")
+        prompt = SHEET_PROMPT.format(shape=shape, count=count, panels="\n".join(panels), bodies=bodies)
     if outfit_image:
         outfit = "the clothes shown in the second image" + (f"; {outfit.strip()}" if outfit.strip() else "")
     for label, text in ((f"Body of the {character}", body), ("Outfit, the same in every panel", outfit), ("Details", details)):
@@ -366,8 +381,8 @@ def sheet_prompt(views, character, body, outfit, details, outfit_image=False):
 
 
 def sheet_size(views, megapixels, multiple):
-    # The same sums as ComfyUI's Resolution Selector, with every panel 7:16; four views at 1.75 give 1792 x 1024.
-    ratio = (7 * len(views.split(", ")), 16)
+    # The same sums as ComfyUI's Resolution Selector, with every panel 7:16 (head panels 4:5); four views at 1.75 give 1792 x 1024.
+    ratio = (12, 5) if views == HEAD_VIEWS else (7 * len(views.split(", ")), 16)
     scale = math.sqrt(megapixels * 1024 * 1024 / (ratio[0] * ratio[1]))
     return tuple(max(1, round(side * scale / multiple)) * multiple for side in ratio)
 
@@ -397,18 +412,21 @@ class Krea2CharacterSheet:
                 "character": ("STRING", {"multiline": True, "default": "person", "placeholder": "woman, young Viking",
                                          "tooltip": "who it is, in a few words without a or the; repeated in the description of every panel"}),
                 "body": ("STRING", {"multiline": True, "default": "", "placeholder": "build and height",
-                                    "tooltip": "optional: build and height, e.g. heavyset with a big round belly, about 1.75 m tall. Wins over the build the photo suggests"}),
+                                    "tooltip": "optional: build and height, e.g. heavyset with a big round belly, about 1.75 m tall. Wins over the build the photo suggests. "
+                                               "Not used for head views"}),
                 "outfit": ("STRING", {"multiline": True, "default": "", "placeholder": "every garment, down to the shoes",
                                       "tooltip": "every garment with its colour, down to the shoes, or what to add to the outfit picture. Clothes the photo shows stay on: "
-                                                 "to change them, paint only the head in the mask. What nothing shows is invented, differently for each seed"}),
+                                                 "to change them, paint only the head in the mask. What nothing shows is invented, differently for each seed. "
+                                                 "Not used for head views"}),
                 "details": ("STRING", {"multiline": True, "default": "", "placeholder": "what the photo doesn't show",
-                                       "tooltip": "optional: what the photo doesn't show, e.g. the back of the hair"}),
+                                       "tooltip": "optional: what the photo doesn't show, e.g. the back of the hair. For head views, only what is on the head"}),
                 "views": (SHEET_VIEWS, {"default": SHEET_VIEWS[0],
                                         "tooltip": "the panels from left to right. With three, the full-body figures are about 15% larger; "
-                                                   "the sheet gets the proportions that fit"}),
+                                                   "the sheet gets the proportions that fit. head = three close-ups of the head and neck, "
+                                                   "which leave out body, outfit and the outfit picture"}),
                 "megapixels": ("FLOAT", {"default": 1.75, "min": 0.25, "max": 4.0, "step": 0.05, "round": 0.01,
-                                         "tooltip": "size of the sheet: 1.75 = 1792 x 1024 with four views, 1552 x 1184 with three. Extra panels appear well above 2 "
-                                                    "(every time at 3); for a larger sheet, upscale the result"}),
+                                         "tooltip": "size of the sheet: 1.75 = 1792 x 1024 with four views, 1552 x 1184 with three, 2096 x 880 for heads. Extra panels appear "
+                                                    "well above 2 (every time at 3), for heads from 2; for a larger sheet, upscale the result"}),
                 "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
                                      "tooltip": "width and height are rounded to a multiple of this"}),
                 "rebalance": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.05,
@@ -419,7 +437,7 @@ class Krea2CharacterSheet:
                 "mask": ("MASK", {"tooltip": "the part of the photo to use: paint over the character, clothes included; everything else is hidden. "
                                              "Only the head = the clothes are left out too. Nothing painted = the whole photo"}),
                 "outfit_image": ("IMAGE", {"tooltip": "optional: a picture of the clothes to wear, laid out, on a mannequin or worn by someone. "
-                                                      "Paint only the head in the photo's mask, or the photo's clothes mix in"}),
+                                                      "Paint only the head in the photo's mask, or the photo's clothes mix in. Not used for head views"}),
                 "outfit_mask": ("MASK", {"tooltip": "the part of the outfit picture to use. When someone wears the clothes, paint over the clothes "
                                                     "only: unmasked, that person replaces the character in the full-body views"}),
             },
@@ -438,6 +456,8 @@ class Krea2CharacterSheet:
         latent = nodes.EmptyLatentImage().generate(*sheet_size(views, megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
         grounded = [image]
+        if views == HEAD_VIEWS:
+            outfit_image = None
         if outfit_image is not None:
             grounded.append(cut_out(outfit_image, outfit_mask)[0])
         positive = engine.grounded_encode(clip, sheet_prompt(views, character, body, outfit, details, outfit_image is not None), grounded, 1024)

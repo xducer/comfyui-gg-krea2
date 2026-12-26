@@ -2,6 +2,10 @@ import { app } from "../../scripts/app.js";
 
 const PICTURE = "$$canvas-image-preview";  // the widget the frontend adds for a node's picture in the classic view
 const PICTURE_HEIGHT = 240;
+const HEAD_VIEWS = "head: front, three-quarter, side";
+const UNUSED_FOR_HEADS = ["body", "outfit"];  // the node leaves these out of a head sheet
+// Above these sizes the model adds panels: tested at 2 (heads) and 3 (full sheets). The node doesn't cap the size, it says so.
+const LARGEST = { heads: 1.75, sheet: 2.95 };
 
 app.registerExtension({
     name: "ggkrea2.CharacterSheet",
@@ -31,6 +35,39 @@ app.registerExtension({
             }
             ctx.restore();
         };
+
+        // Head views don't use body and outfit, so those boxes are dimmed; they stay editable. The classic view's box
+        // is the widget's own element. Nodes 2.0 draws its own boxes and redraws them, so there a style rule does it.
+        const views = node.widgets.find((w) => w.name === "views");
+        const megapixels = node.widgets.find((w) => w.name === "megapixels");
+        const rule = document.head.appendChild(document.createElement("style"));
+        node.ggHeads = () => {
+            const heads = views.value === HEAD_VIEWS;
+            const unused = node.widgets.filter((w) => UNUSED_FOR_HEADS.includes(w.name));
+            for (const widget of unused) widget.element.style.opacity = heads ? 0.35 : "";
+            rule.textContent = heads ? unused.map((w) => `[data-node-id="${node.id}"] [data-widget-name="${w.name}"]`).join(", ") + " { opacity: 0.35; }" : "";
+            const large = megapixels.value > (heads ? LARGEST.heads : LARGEST.sheet);
+            megapixels.label = large ? "megapixels: extra panels" : undefined;
+        };
+        for (const widget of [views, megapixels]) {
+            const changed = widget.callback;
+            widget.callback = function () {
+                changed?.apply(this, arguments);
+                node.ggHeads();
+            };
+        }
+        const onConfigure = node.onConfigure;
+        node.onConfigure = function () {
+            onConfigure?.apply(this, arguments);
+            node.ggHeads();
+        };
+        const onRemoved = node.onRemoved;
+        node.onRemoved = function () {
+            onRemoved?.apply(this, arguments);
+            rule.remove();
+        };
+        // A new node gets its id after it is created.
+        setTimeout(node.ggHeads, 300);
 
         // With a painted mask the node shows the cut-out. The picture gets its own strip below the widgets: the node
         // grows by it, so the text boxes keep their size and still share whatever height the node is given.

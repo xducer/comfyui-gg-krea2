@@ -43,7 +43,7 @@ By default the whole image is used. The identity and reference rows each have a 
 
 - Several things at once: `jacket, jeans, boots`.
 - The best match for each name is taken; `face:4` takes up to four.
-- For the identity, `head` picks the portrait on a character sheet. The node then keeps the head and shoulders around it, which gives a better likeness than the head alone. `face` gives a smaller area than `head`.
+- For the identity, `head` picks the portrait on a character sheet. A head sheet from Krea2 Character Sheet (`views` set to *head*) can be connected as it is; if it shows clothes, paint the heads in `identity_mask`. The node then keeps the head and shoulders around it, which gives a better likeness than the head alone. `face` gives a smaller area than `head`.
 
 The keep fields use ComfyUI's built-in SAM 3 (ComfyUI 0.20 or newer). Put `sam3.1_multiplex_fp16.safetensors` from [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) (folder `checkpoints`) in `ComfyUI/models/checkpoints`, press R or restart ComfyUI, and pick it under `sam_checkpoint`. It is loaded only when a keep field is filled in. Without it the node says so under its rows and the keep fields are dimmed; everything else works. A workflow that names a SAM file you don't have uses the SAM 3 file you do have.
 

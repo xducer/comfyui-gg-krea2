@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+- Krea2 Character Sheet: `views` has a fourth choice, *head: front, three-quarter, side*. It makes a head sheet, 2096 × 880 at the default size: three close-ups of the head and neck, from the front, turned halfway and in profile. `body`, `outfit`, `outfit_image` and `outfit_mask` are not used for it, and the `body` and `outfit` boxes are dimmed; `details` is used. The `megapixels` field reads *megapixels: extra panels* when the size is above what gives the right number of panels (1.75 for a head sheet, just under 3 for the other views); the size is used as set. A head sheet can serve as the photo for a full sheet or as the identity in Krea2 Compose. Existing workflows are unchanged.
+
 ## 0.6.1 (2026-12-10)
 
 - Krea2 Compose: a mask on the identity is used as painted, as on the references, and the rest of the picture is hidden. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders for the best likeness. A keep word on the identity works as before.

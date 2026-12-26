@@ -55,6 +55,8 @@ Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-
 
 Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field.
 
+For a sheet of the head alone, set `views` to *head: front, three-quarter, side*: three close-ups of the head and neck, from the front, turned halfway and in profile. `body`, `outfit` and the outfit picture are left out for it, so their boxes are dimmed; `details` still counts, and is best kept to what is on the head.
+
 [example workflow](example_workflows/Krea2%20Character%20Sheet.json)
 
 ## Install
@@ -106,6 +108,10 @@ Each has a note listing the models it uses, where they go and where to download 
 **0.6.1**
 
 - Krea2 Compose: a mask painted on the identity is now used as painted, like the masks on the references; the rest of the picture is hidden. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders for the best likeness. A keep word on the identity works as before.
+
+**0.7.0**
+
+- Krea2 Character Sheet: a head sheet. A new choice under `views` makes three close-ups of the head and neck: front, three-quarter and profile. It leaves out `body`, `outfit` and the outfit picture.
 
 **0.6.0**
 

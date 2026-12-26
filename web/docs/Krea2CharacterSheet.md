@@ -24,13 +24,23 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 - **body**: build and height, e.g. `heavyset, big round belly, about 1.75 m tall`. It wins over the build the photo suggests; the portrait keeps the face as it is in the photo. Empty = the model decides.
 - **outfit**: every garment with its colour, down to the shoes. With an outfit picture, only what to add to it. Clothes visible in the photo stay on unless you mask them out (see above); anything neither shown nor described is invented, differently for each seed, and can differ between the views.
 - **details**: what the photo doesn't show, e.g. `the back of the hair is clipped short and dark`. Small details are not followed on every seed: make a few sheets and pick the one that has them right.
-- **views**: the panels from left to right. With three, the full-body figures are about 15% larger and broad bodies have more room. *Portrait, front, back* shows the whole outfit; leaving out the side view also avoids one-sided details ending up on the wrong side.
-- **megapixels**: size of the sheet; 1.75 is 1792 × 1024 with four views and 1552 × 1184 with three. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
+- **views**: the panels from left to right. With three, the full-body figures are about 15% larger and broad bodies have more room. *Portrait, front, back* shows the whole outfit; leaving out the side view also avoids one-sided details ending up on the wrong side. *Head: front, three-quarter, side* makes a head sheet instead (see below).
+- **megapixels**: size of the sheet; 1.75 is 1792 × 1024 with four views, 1552 × 1184 with three and 2096 × 880 for a head sheet. 1 to 2 works well. Well above that the model adds extra panels (every time at 3): upscale the finished sheet instead.
 - **multiple**: width and height are rounded to a multiple of this.
 - **rebalance**: 0 is off. Any other value applies Conditioning Krea2 Rebalance's default per-layer weights times that value to `positive` and `negative`; about 0.7 to 0.8 with the V2 LoRAs, 1.0 with V1.2.
+
+## Head sheet
+
+With `views` set to *head: front, three-quarter, side* the sheet shows only the head and neck, three times: from the front, turned halfway and in profile.
+
+- `body`, `outfit` and the outfit picture are not used, and the two boxes are dimmed: you can switch between a full sheet and a head sheet without clearing them.
+- `details` is used. Keep it to what is on the head, such as make-up, eye colour or the back of the hair: nail polish or rings bring hands into the picture.
+- A collar or jacket the photo shows stays on. For bare neck and no clothes, paint only the head in the `mask`, or paint the clothes and invert the mask.
+- Keep `megapixels` at 1.75 or below: at 2 a fourth panel can appear, at 2.5 it does every time. Above 1.75 the field reads *megapixels: extra panels*; the size is still used as set.
+- A head sheet can be the photo for a full sheet, or the `identity` in Krea2 Compose. The result follows the head sheet closely, so pick one with the face and expression you want: a photo with an open mouth, for example, can give a head sheet with the mouth closed, and the full sheet then has it closed too.
 
 ## Tips
 
 - If an arm is cut off at the edge, which can happen with very broad bodies, try another seed or three views.
 - Check one-sided details such as a tattoo in every view before you use the sheet as a reference: the side view can show them on the wrong side.
-- To use the sheet in Krea2 Compose, connect it to `identity` with `head` as the keep text.
+- To use the sheet in Krea2 Compose, connect it to `identity` with `head` as the keep text. A head sheet needs no keep text.
