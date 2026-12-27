@@ -1,6 +1,6 @@
 # GG Krea2
 
-Three nodes for Krea 2 in ComfyUI that take reference images and a prompt and hand a KSampler everything it needs. **Krea2 Compose** builds one picture from several images, each with its own role. **Krea2 Edit Prep** edits one picture, or puts a person into a scene. **Krea2 Character Sheet** turns one photo into a sheet with a portrait and front, side and back views. All of them ground the prompt on the images and add them to the model themselves, so no other edit nodes are needed.
+Nodes for Krea 2 in ComfyUI. Three of them take reference images and a prompt and hand a KSampler everything it needs. **Krea2 Compose** builds one picture from several images, each with its own role. **Krea2 Edit Prep** edits one picture, or puts a person into a scene. **Krea2 Character Sheet** turns one photo into a sheet with a portrait and front, side and back views. All three ground the prompt on the images and add them to the model themselves, so no other edit nodes are needed. A fourth, **Stitch Images and Masks**, joins several pictures or the masked parts of them into one, for example as the outfit picture of a sheet.
 
 > [!IMPORTANT]
 > **The nodes need the Krea 2 edit LoRAs**, loaded before the node (see [Requirements](#requirements)). Without them only the prompt works properly: reference images come out pasted in, distorted or missing.
@@ -62,7 +62,7 @@ Keep `megapixels` at 1.75 or below. You can set it higher and the size is used a
 
 *A head sheet. `body`, `outfit` and the two outfit inputs are ignored for it, even when filled in and connected; the new eye make-up comes from `details`.*
 
-For a sheet of the head alone, set `views` to *head: front, three-quarter, side*: three close-ups of the head and neck, from the front, turned halfway and in profile. `body` and `outfit` are ignored for it, so their boxes are dimmed, and so are `outfit_image` and `outfit_mask`; `details` still counts, and is best kept to what is on the head.
+For a sheet of the head alone, set `views` to *head: front, three-quarter, side*: three close-ups of the head and neck, from the front, turned halfway and in profile. `body` and `outfit` are ignored for it, so their boxes are dimmed; `outfit_image` and `outfit_mask` are ignored too, though their sockets look the same; `details` still counts, and is best kept to what is on the head.
 
 [example workflow](example_workflows/Krea2%20Character%20Sheet.json)
 
@@ -83,7 +83,7 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/xducer/comfyui-gg-krea2.git
 ```
 
-Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Compose (gg)**, **Krea2 Edit Prep (gg)** and **Krea2 Character Sheet (gg)**. Each has a short built-in reference: select the node and click the info button in the toolbar above it.
+Restart ComfyUI. The nodes are under **krea2 → gg** as **Krea2 Compose (gg)**, **Krea2 Edit Prep (gg)**, **Krea2 Character Sheet (gg)** and **Stitch Images and Masks (gg)**. Each has a short built-in reference: select the node and click the info button in the toolbar above it.
 
 ## Requirements
 
@@ -110,7 +110,7 @@ The example workflows carry a note with every file name, folder and download pag
 
 ## Example workflows
 
-The pack comes with one ready workflow per node. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
+The pack comes with a ready workflow for each of the three Krea2 nodes; Stitch Images and Masks has none of its own. In ComfyUI open **Templates** and look under **comfyui-gg-krea2**, or download a file here and drop it onto the ComfyUI window:
 
 - **[Krea2 Compose](example_workflows/Krea2%20Compose.json)**: a man from a portrait and a dog from a forest photo, each picked out with a keep word, on a beach from the prompt.
 - **[Krea2 Edit Prep](example_workflows/Krea2%20Edit%20Prep.json)**: a person from one photo seated on the chair of a stage scene.
