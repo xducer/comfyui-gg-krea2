@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.7.0 (2026-12-27)
 
 - Krea2 Character Sheet: `views` has a fourth choice, *head: front, three-quarter, side*. It makes a head sheet, 2096 × 880 at the default size: three close-ups of the head and neck, from the front, turned halfway and in profile. `body`, `outfit`, `outfit_image` and `outfit_mask` are not used for it, and the `body` and `outfit` boxes are dimmed; `details` is used. The `megapixels` field reads *megapixels: above max* above 1.75, for every choice of `views`: larger sizes are used as set, but the number of panels gets unreliable (with four views an extra panel on about one sheet in four at 2 and on nearly all at 2.5). A head sheet can serve as the photo for a full sheet or as the identity in Krea2 Compose. Existing workflows are unchanged.
 - New node Stitch Images and Masks (gg): joins two or more images to the right, downwards or in a grid, resized to the height or width of the first. `mask_1` belongs to `image_1` and so on; an image with a painted mask is cut out first (the masked area on grey, cropped to it), one without is used whole. Each connected mask has an invert switch. A new pair of sockets appears when the last pair is used. Outputs the stitched picture and a mask of the area each image fills in it; the node shows the stitched picture.

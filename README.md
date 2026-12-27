@@ -120,16 +120,16 @@ Each has a note listing the models it uses, where they go and where to download 
 
 ## What's new
 
-**0.6.1**
-
-- Krea2 Compose: a mask painted on the identity is now used as painted, like the masks on the references; the rest of the picture is hidden. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders for the best likeness. A keep word on the identity works as before.
-
 **0.7.0**
 
 - Krea2 Character Sheet: a head sheet. A new choice under `views` makes three close-ups of the head and neck: front, three-quarter and profile. It leaves out `body`, `outfit` and the outfit picture.
 - New node, Stitch Images and Masks: joins two or more pictures side by side, one under the other or in a grid. A picture with a painted mask is cut out first, so only the masked part is stitched in. Each connected mask has an invert switch. More sockets appear as you connect them, and the node shows the result. The node's help page has the details.
 - Every mask input has an invert switch beside its socket, shown while the mask is connected: on Krea2 Compose, Krea2 Edit Prep, Krea2 Character Sheet and the new stitch node. Click it to use what is outside the mask instead.
 - Wide and tall input pictures keep more detail. The text encoder used to see each picture at 1024 px on its longest side at most; now it sees up to the pixels of 1024 × 1024 in any shape. Small details of stitched outfit photos, such as shoe straps and trims, come through better. Square pictures are treated as before; with wide or tall ones the same seed gives a slightly different result.
+
+**0.6.1**
+
+- Krea2 Compose: a mask painted on the identity is now used as painted, like the masks on the references; the rest of the picture is hidden. Before, the node kept the head-and-shoulders box around it. Paint the head with its hair and the shoulders for the best likeness. A keep word on the identity works as before.
 
 **0.6.0**
 
