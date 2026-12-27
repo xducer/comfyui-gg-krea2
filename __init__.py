@@ -525,7 +525,7 @@ class StitchImagesMasks(io.ComfyNode):
             is_output_node=True,
             description="Puts images side by side, one under the other or in a grid. An image with a painted mask is cut out first: the masked area on grey, cropped to it.",
             inputs=[
-                io.Combo.Input("direction", options=["right", "down", "grid"], tooltip="Where each next image goes. Images, or their cut-outs, are resized to the height (right) or width (down) of the first. grid makes rows of equal width: two images a row for up to four, three for up to nine, and so on."),
+                io.Combo.Input("direction", options=["right", "down", "grid"], default="grid", tooltip="Where each next image goes. Images, or their cut-outs, are resized to the height (right) or width (down) of the first. grid makes rows of equal width: two images a row for up to four, three for up to nine, and so on."),
                 io.Image.Input("image_1"),
                 # web/stitch.js shows the pairs in use and one free pair; web/invert.js shows invert_mask_N as a switch beside mask_N.
                 *(socket for n in range(1, STITCH_PAIRS + 1) for socket in (
