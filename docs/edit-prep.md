@@ -153,7 +153,7 @@ Disconnect both images, mute or bypass their Load Image nodes, or set both boost
 ## Other settings
 
 - `negative`: **zero** for CFG 1 (Turbo, the negative isn't evaluated). **grounded** for CFG above 1 (e.g. the Raw model at CFG ~3): an empty prompt on the same images, the trained unconditional. It costs one extra encoder pass.
-- `grounding_px`: caps the longest side of each image shown to the text encoder (smaller images are not enlarged; 0 = native size). Lower follows the instruction more, higher keeps identity better; 1024 suits people.
+- `grounding_px`: caps the size of each image shown to the text encoder at the area of a square with this side, so a wide or tall image keeps as many pixels as a square one (smaller images are not enlarged; 0 = native size). Lower follows the instruction more, higher keeps identity better; 1024 suits people.
 - `fit_mode`: keep `fit`; `crop (legacy)` is for older weights, and masks drift more with it.
 - Scene proportions: an `aligned` image whose shape differs from the output only covers part of the picture, and the rest is invented, often from the other image. Crop or resize the scene to the output's proportions first. ([Krea2 Compose](compose.md) does this itself with `scene_fit` on **crop to fill**.)
 - Generate at about 2 MP or less; larger outputs can bleed content from the images or duplicate subjects.

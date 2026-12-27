@@ -85,7 +85,7 @@ Turning one reference far down can shift other details of the picture.
 ## Other settings
 
 - **scene_fit**: *crop to fill* crops the scene to the picture's shape so it covers the whole picture. *fit inside* keeps the whole scene; where it doesn't reach, the model invents the rest, often from the references.
-- **grounding_px**: the longest side the text encoder sees of each image.
+- **grounding_px**: the size the text encoder sees of each image: at most the area of a square with this side, so a wide or tall image keeps as many pixels as a square one.
 - **rebalance**: 0 is off. Any other value applies the default per-layer weights of Conditioning Krea2 Rebalance by nova452 ([Rebalance-Pack](https://github.com/nova452/Rebalance-Pack)) times that value, to `positive` and `negative`.
 - **start_latent**: what the `latent` output holds. *input latent* passes on whatever is connected to the `latent` input, usually an empty latent. Choosing an image crops it to that latent's size and encodes it, so sampling starts from the image and keeps its framing; lower the sampler's denoise for that, for example to 0.75. The image is used as connected, before any mask or keep word. If the chosen image isn't connected, the input latent is passed on.
 - **enable_node**: disabled turns the node into plain text-to-image without rewiring: the images are ignored, the model passes through unchanged and the prompt is encoded as text only. It takes a wire, so one boolean can switch a whole workflow.

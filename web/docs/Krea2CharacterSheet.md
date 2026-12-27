@@ -14,7 +14,7 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 
 ## The outfit picture
 
-**outfit_image** (optional): a picture of the clothes, laid out flat, on a mannequin or worn by someone. The sheet dresses the character in them; `outfit` can add what the picture doesn't show, such as trousers and shoes for a jacket on its own. Paint only the head in the photo's `mask`, as above, or the photo's clothes mix in.
+**outfit_image** (optional): a picture of the clothes, laid out flat, on a mannequin or worn by someone. The sheet dresses the character in them; `outfit` can add what the picture doesn't show, such as trousers and shoes for a jacket on its own. Paint only the head in the photo's `mask`, as above, or the photo's clothes mix in. Several outfit photos can go in as one picture from Stitch Images and Masks; small details hold up best with two or three, since all of them share about one megapixel when the node reads them.
 
 **outfit_mask**: the part of the outfit picture to use. **When someone wears the clothes, paint over the clothes only**: unmasked, that person replaces your character in the full-body views. After a run the node shows the parts it used.
 

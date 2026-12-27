@@ -354,18 +354,25 @@ def patch_model(model, vae, target_latent, source_image, source_image_b, fit_mod
 # Image-grounded instruction encode, the semantic path of the edit LoRAs. Training always
 # encodes the instruction together with the source image(s) through Qwen3-VL (user turn =
 # <vision tokens> + instruction) and taps 12 layers; stock CLIPTextEncode is text-only.
-# Needs a qwen3vl text encoder with the vision tower. grounding_px caps the longest side fed
-# to the VLM, 0 = native resolution. For CFG, ground the negative too: empty prompt, same images.
+# Needs a qwen3vl text encoder with the vision tower. grounding_px caps the area fed to the VLM
+# at that of a grounding_px square, 0 = native resolution. For CFG, ground the negative too: empty prompt, same images.
 GROUNDING_SYSTEM = ("Describe the image by detailing the color, shape, size, "
                     "texture, quantity, text, spatial relationships of the objects and background:")
 
 
+def _grounding_size(h, w, grounding_px):
+    # A cap on the long side left wide and tall pictures, such as stitched outfit photos, too few pixels for small details.
+    if grounding_px and h * w > grounding_px ** 2:
+        s = grounding_px / math.sqrt(h * w)
+        return round(h * s), round(w * s)
+    return h, w
+
+
 def _prep(image, grounding_px):
     samples = image.movedim(-1, 1)  # B,H,W,C -> B,C,H,W
-    h, w = samples.shape[2], samples.shape[3]
-    if grounding_px and max(h, w) > grounding_px:
-        s = grounding_px / max(h, w)
-        samples = comfy.utils.common_upscale(samples, round(w * s), round(h * s), "area", "disabled")
+    h, w = _grounding_size(samples.shape[2], samples.shape[3], grounding_px)
+    if (h, w) != tuple(samples.shape[2:]):
+        samples = comfy.utils.common_upscale(samples, w, h, "area", "disabled")
     return samples.movedim(1, -1)[:, :, :, :3]
 
 
@@ -374,10 +381,7 @@ def grounding_spans(images, grounding_px):
     <|vision_start|>. Token counts follow comfy.text_encoders.qwen_vl.process_qwen2vl_images (patch 16, merge 2)."""
     spans, pos = [], 0
     for image in images:
-        h, w = image.shape[1], image.shape[2]
-        if grounding_px and max(h, w) > grounding_px:
-            s = grounding_px / max(h, w)
-            h, w = round(h * s), round(w * s)
+        h, w = _grounding_size(image.shape[1], image.shape[2], grounding_px)
         h_bar, w_bar = round(h / 32) * 32, round(w / 32) * 32
         if h_bar * w_bar > 12845056:
             beta = math.sqrt(h * w / 12845056)

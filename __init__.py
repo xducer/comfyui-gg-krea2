@@ -46,7 +46,7 @@ class Krea2EditPrep:
                 "latent": ("LATENT", {"tooltip": "the same latent you feed KSampler.latent_image"}),
                 "prompt": ("STRING", {"multiline": True, "default": ""}),
                 "grounding_px": ("INT", {"default": 1024, "min": 0, "max": 4096, "step": 64,
-                                         "tooltip": "lower = stronger edit adherence, higher = stronger identity; 0 = native"}),
+                                         "tooltip": "size the text encoder sees of each image, at most the area of a square with this side: lower = stronger edit adherence, higher = stronger identity; 0 = native"}),
                 "fit_mode": (FIT_MODES, {"default": "fit"}),
                 "image_boost": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
                                           "tooltip": "fidelity to image; 0 leaves image out"}),
@@ -287,7 +287,7 @@ class Krea2Compose:
                 "scene_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1000.0, "step": 0.01, "round": 0.001,
                                              "tooltip": "fidelity to the scene image; 0 = described to the model, not shown"}),
                 "grounding_px": ("INT", {"default": 1024, "min": 0, "max": 4096, "step": 64,
-                                         "tooltip": "longest side the text encoder sees of each image; 0 = native"}),
+                                         "tooltip": "size the text encoder sees of each image: at most the area of a square with this side; 0 = native"}),
             },
             "optional": optional,
         }

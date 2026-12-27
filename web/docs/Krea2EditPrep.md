@@ -22,7 +22,7 @@ Turns zero, one or two images into `model`, `positive` and `negative` for a KSam
 - **invert**: a small switch beside each connected mask socket. Click it and it reads *inverted*: the boost applies outside the painted area instead.
 - **position**: `aligned` keeps the image's layout (scenes); `beside` keeps a likeness but restages it (people); `bag of features` is experimental and tends to paste face photos in.
 - **use**: *grounding* lets the text encoder read the image (objects, outfits, scenes; layout free, faster); *pixels* puts the image itself in the model (faces; the layout when aligned). *Pixels only* works best with the V2 LoRAs; with V1.2 it is usually weaker. "First/second image" in the prompt count only grounded images. A boost of 0 leaves an image out of both.
-- **grounding_px**: lower follows the prompt more, higher keeps identity; 1024 suits people.
+- **grounding_px**: the size the text encoder sees of each image, at most the area of a square with this side. Lower follows the prompt more, higher keeps identity; 1024 suits people.
 - **negative**: *zero* at CFG 1 (Turbo); *grounded* at CFG above 1 (Raw). Raw at CFG ~3 follows the prompt more closely when a reference's pose competes with it.
 - **rebalance**: per-layer weights; multiplier about 0.7–0.8 with the V2 LoRAs, 1.0 with V1.2 or no edit LoRA.
 - **fit_mode**: keep `fit`.
