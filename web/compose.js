@@ -183,6 +183,8 @@ function build(node) {
     const height = () => (LiteGraph.vueNodesMode ? ROWS.length * (LINE + 6) : HEIGHT) + (noSam ? LINE : 0);
     const rows = node.addDOMWidget("rows", "gg_krea2_rows", root, { serialize: false, margin: 0, getMinHeight: height, getMaxHeight: height });
     rows.serialize = false;
+    // The rows lie over the socket lines, so the canvas hands a click there to this widget: web/invert.js gets it for its switches.
+    rows.onPointerDown = (pointer, clicked, canvas) => node.ggInvertAt?.([canvas.graph_mouse[0] - node.pos[0], canvas.graph_mouse[1] - node.pos[1]]);
     // A fixed size, not a layout size: Nodes 2.0 lets a widget that has a layout size grow with the node, which
     // opened a gap between the rows and the prompt when the node was made taller. The canvas adds 4 px to this.
     rows.computeLayoutSize = undefined;

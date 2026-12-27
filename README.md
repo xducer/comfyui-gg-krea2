@@ -20,6 +20,7 @@ Three nodes for Krea 2 in ComfyUI that take reference images and a prompt and ha
 | edit one picture (remove, recolour, restyle, change an outfit) | [Krea2 Edit Prep](docs/edit-prep.md) |
 | put a person into a scene and keep the scene's layout | [Krea2 Edit Prep](docs/edit-prep.md), or [Krea2 Compose](docs/compose.md) |
 | make a character sheet from one photo, for example as a reference for video | [Krea2 Character Sheet](#krea2-character-sheet) |
+| join several pictures, or the masked parts of them, into one picture | Stitch Images and Masks |
 
 ## Krea2 Compose
 
@@ -112,6 +113,8 @@ Each has a note listing the models it uses, where they go and where to download 
 **0.7.0**
 
 - Krea2 Character Sheet: a head sheet. A new choice under `views` makes three close-ups of the head and neck: front, three-quarter and profile. It leaves out `body`, `outfit` and the outfit picture.
+- New node, Stitch Images and Masks: joins two or more pictures side by side, one under the other or in a grid. A picture with a painted mask is cut out first, so only the masked part is stitched in. Each connected mask has an invert switch. More sockets appear as you connect them, and the node shows the result. The node's help page has the details.
+- Every mask input has an invert switch beside its socket, shown while the mask is connected: on Krea2 Compose, Krea2 Edit Prep, Krea2 Character Sheet and the new stitch node. Click it to use what is outside the mask instead.
 
 **0.6.0**
 

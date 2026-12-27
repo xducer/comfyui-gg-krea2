@@ -54,6 +54,7 @@ A mask does the same job as a keep word, without SAM. The identity and reference
 - A painted mask wins over the keep word on the same row.
 - An empty mask (nothing painted) means the whole image, so leaving `MASK` connected is safe. A picture with transparency is the exception: Load Image makes the transparent area its mask, so that area would be what is kept.
 - Only the masked part is used; the rest is hidden.
+- A connected mask has a small **invert** switch beside its socket. Click it and it reads *inverted*: the part outside the mask is used instead. Use it for a picture with transparency, where Load Image masks the transparent area.
 - Leave unpainted what the prompt should replace, such as eye make-up: the model then takes it from the prompt.
 - On the **identity**:
   - Paint the head with its hair and the shoulders: the face alone gives a weaker likeness. Unpainted hair comes out bald unless the prompt describes hair.

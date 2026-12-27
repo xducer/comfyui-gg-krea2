@@ -18,6 +18,8 @@ Use a clear photo with a calm expression and lips closed: an open mouth carries 
 
 **outfit_mask**: the part of the outfit picture to use. **When someone wears the clothes, paint over the clothes only**: unmasked, that person replaces your character in the full-body views. After a run the node shows the parts it used.
 
+Each connected mask has a small **invert** switch beside its socket. Click it and it reads *inverted*: the part outside the mask is used instead. Use it for a picture with transparency, where Load Image masks the transparent area.
+
 ## Fields
 
 - **character**: who it is, in a few words without *a* or *the*: `woman`, `young Viking`.
@@ -36,7 +38,7 @@ With `views` set to *head: front, three-quarter, side* the sheet shows only the 
 - `body`, `outfit` and the outfit picture are not used, and the two boxes are dimmed: you can switch between a full sheet and a head sheet without clearing them.
 - `details` is used. Keep it to what is on the head, such as make-up, eye colour or the back of the hair: nail polish or rings bring hands into the picture.
 - A collar or jacket the photo shows stays on. For bare neck and no clothes, paint only the head in the `mask`, or paint the clothes and invert the mask.
-- Keep `megapixels` at 1.75 or below: at 2 a fourth panel can appear, at 2.5 it does every time. Above 1.75 the field reads *megapixels: extra panels*; the size is still used as set.
+- Keep `megapixels` at 1.75 or below: at 2 a fourth panel can appear, at 2.5 it does every time. Above 1.75 the field reads *megapixels: above max*; the size is still used as set.
 - A head sheet can be the photo for a full sheet, or the `identity` in Krea2 Compose. The result follows the head sheet closely, so pick one with the face and expression you want: a photo with an open mouth, for example, can give a head sheet with the mouth closed, and the full sheet then has it closed too.
 
 ## Tips

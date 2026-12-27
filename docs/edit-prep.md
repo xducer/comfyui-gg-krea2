@@ -72,6 +72,7 @@ The edit LoRAs aren't needed without images, and they change the look. The V2 pa
 - The boost must differ from 1.0, or the mask has no effect.
 - Only the mask of the last image whose pixels are used applies: with both images on their defaults that is `image_b_mask`, so the scene can't be masked; with one image, that image's own mask.
 - An empty mask (nothing painted) means the whole image, so leaving `MASK` connected is safe, unless the picture has transparency: Load Image then makes the transparent area the mask.
+- A connected mask has a small **invert** switch beside its socket. Click it and it reads *inverted*: the boost then applies outside the painted area.
 
 At 1.0 the identity LoRA usually reproduces the face well already. When you need a stronger boost on an `aligned` image, a face mask keeps it on the face, so the rest of the photo isn't copied too literally (see the board below).
 

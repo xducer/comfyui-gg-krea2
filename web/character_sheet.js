@@ -47,7 +47,7 @@ app.registerExtension({
             for (const widget of unused) widget.element.style.opacity = heads ? 0.35 : "";
             rule.textContent = heads ? unused.map((w) => `[data-node-id="${node.id}"] [data-widget-name="${w.name}"]`).join(", ") + " { opacity: 0.35; }" : "";
             const large = megapixels.value > (heads ? LARGEST.heads : LARGEST.sheet);
-            megapixels.label = large ? "megapixels: extra panels" : undefined;
+            megapixels.label = large ? "megapixels: above max" : undefined;
         };
         for (const widget of [views, megapixels]) {
             const changed = widget.callback;

@@ -8,6 +8,7 @@ import comfy.sd
 import comfy.utils
 import folder_paths
 import nodes
+from comfy_api.latest import io, ui
 
 from . import engine
 
@@ -16,6 +17,7 @@ NEGATIVE_MODES = ["zero (CFG 1)", "grounded (CFG > 1)"]
 POSITIONS = ["aligned (trained)", "beside (right of target)", "bag of features"]
 USES = ["grounding + pixels", "grounding only", "pixels only"]
 SCENE_FITS = ["crop to fill", "fit inside"]
+STITCH_PAIRS = 32
 SAM_CHECKPOINT = "sam3.1_multiplex_fp16.safetensors"
 SAM_MISSING = f"{SAM_CHECKPOINT} (not installed)"
 START_LATENTS = ["input latent", "scene", "identity", "reference_1", "reference_2", "reference_3", "reference_4"]
@@ -72,6 +74,9 @@ class Krea2EditPrep:
                                      "tooltip": "grounding = the text encoder sees the image (objects, outfit, scene, by meaning); "
                                                 "pixels = the image itself goes into the model (faces, layout when aligned)"}),
                 "image_b_use": (USES, {"default": USES[0], "tooltip": "the same choice for image_b"}),
+                # web/invert.js shows these as a switch beside the mask's socket.
+                "invert_image_mask": ("BOOLEAN", {"default": False, "tooltip": "use what is outside the mask instead"}),
+                "invert_image_b_mask": ("BOOLEAN", {"default": False, "tooltip": "use what is outside the mask instead"}),
             },
         }
 
@@ -86,7 +91,8 @@ class Krea2EditPrep:
     def prep(self, model, clip, vae, latent, prompt, grounding_px, fit_mode, image_boost, image_b_boost,
              negative, image_position, image_b_position,
              image=None, image_b=None, image_mask=None, image_b_mask=None, rebalance=False, rebalance_multiplier=1.0,
-             image_use=USES[0], image_b_use=USES[0]):
+             image_use=USES[0], image_b_use=USES[0], invert_image_mask=False, invert_image_b_mask=False):
+        image_mask, image_b_mask = inverted(image_mask, invert_image_mask), inverted(image_b_mask, invert_image_b_mask)
         # A boost of 0 leaves the image out. The engine reads the second image only together
         # with the first, so a lone image moves up, in the grounding and in the source.
         refs = [(ref, boost, mask, position, use) for ref, boost, mask, position, use in
@@ -137,6 +143,10 @@ def mask_box(image, mask):
     if ys.numel() == 0:
         return None
     return mask, int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
+
+
+def inverted(mask, invert):
+    return 1.0 - mask if mask is not None and invert else mask
 
 
 def cut_out(image, mask):
@@ -255,6 +265,9 @@ class Krea2Compose:
                                                     "tooltip": "what the latent output holds: the latent you connected, or one of the images "
                                                                "cropped to its size and encoded, to start sampling from that image "
                                                                "(lower the sampler's denoise, e.g. 0.75)"})
+        # web/invert.js shows these as a switch beside the mask's socket.
+        for name in ("identity_mask", *(f"reference_{i}_mask" for i in range(1, 5))):
+            optional[f"invert_{name}"] = ("BOOLEAN", {"default": False, "tooltip": "use what is outside the mask instead"})
         return {
             "required": {
                 "model": ("MODEL", {"tooltip": "Krea 2 with an edit LoRA (identity or general) applied"}),
@@ -301,6 +314,7 @@ class Krea2Compose:
         if scene is not None and scene_fit == SCENE_FITS[0]:
             scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
         used, sam = [torch.zeros(1, 64, 64)] * 5, []
+        identity_mask = inverted(identity_mask, references.get("invert_identity_mask"))
         if identity is not None and identity_mask is not None and identity_mask.any():
             # A painted mask is used as painted, as on a reference; a keep word only finds the head to keep head and shoulders around.
             identity, used[0] = cut_out(identity, identity_mask)
@@ -311,7 +325,7 @@ class Krea2Compose:
         for i in range(1, 5):
             reference, strength = references.get(f"reference_{i}"), references.get(f"reference_{i}_strength", 1.0)
             if reference is not None and strength > 0:
-                reference, used[i] = cut_out(reference, keep_mask(reference, references.get(f"reference_{i}_mask"),
+                reference, used[i] = cut_out(reference, keep_mask(reference, inverted(references.get(f"reference_{i}_mask"), references.get(f"invert_reference_{i}_mask")),
                                                                   references.get(f"reference_{i}_keep", ""), sam_checkpoint, sam))
                 grounded.append(reference)
                 strengths.append(strength)
@@ -425,8 +439,7 @@ class Krea2CharacterSheet:
                                                    "the sheet gets the proportions that fit. head = three close-ups of the head and neck, "
                                                    "which leave out body, outfit and the outfit picture"}),
                 "megapixels": ("FLOAT", {"default": 1.75, "min": 0.25, "max": 4.0, "step": 0.05, "round": 0.01,
-                                         "tooltip": "size of the sheet: 1.75 = 1792 x 1024 with four views, 1552 x 1184 with three, 2096 x 880 for heads. Extra panels appear "
-                                                    "well above 2 (every time at 3), for heads from 2; for a larger sheet, upscale the result"}),
+                                         "tooltip": "size of the sheet. Recommended: up to 2, or up to 1.75 for head views. Larger sizes can add extra panels; upscale the result instead"}),
                 "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
                                      "tooltip": "width and height are rounded to a multiple of this"}),
                 "rebalance": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.05,
@@ -440,6 +453,9 @@ class Krea2CharacterSheet:
                                                       "Paint only the head in the photo's mask, or the photo's clothes mix in. Not used for head views"}),
                 "outfit_mask": ("MASK", {"tooltip": "the part of the outfit picture to use. When someone wears the clothes, paint over the clothes "
                                                     "only: unmasked, that person replaces the character in the full-body views"}),
+                # web/invert.js shows these as a switch beside the mask's socket.
+                "invert_mask": ("BOOLEAN", {"default": False, "tooltip": "use what is outside the mask instead"}),
+                "invert_outfit_mask": ("BOOLEAN", {"default": False, "tooltip": "use what is outside the mask instead"}),
             },
         }
 
@@ -452,7 +468,8 @@ class Krea2CharacterSheet:
                    "a portrait and full-body views (front, side, back) in one picture.")
 
     def prep(self, model, clip, vae, image, character, body, outfit, details, views, megapixels, multiple, rebalance,
-             mask=None, outfit_image=None, outfit_mask=None):
+             mask=None, outfit_image=None, outfit_mask=None, invert_mask=False, invert_outfit_mask=False):
+        mask, outfit_mask = inverted(mask, invert_mask), inverted(outfit_mask, invert_outfit_mask)
         latent = nodes.EmptyLatentImage().generate(*sheet_size(views, megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
         grounded = [image]
@@ -472,8 +489,80 @@ class Krea2CharacterSheet:
         return {"ui": preview, "result": (model, positive, negative, latent)}
 
 
-NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2Compose": Krea2Compose, "Krea2CharacterSheet": Krea2CharacterSheet}
+def resize(image, mask, size):
+    if size == tuple(image.shape[1:3]):
+        return image, mask
+    return (comfy.utils.common_upscale(image.movedim(-1, 1), size[1], size[0], "lanczos", "disabled").movedim(1, -1),
+            F.interpolate(mask[:, None], size=size, mode="bilinear")[:, 0])
+
+
+def stitch(cuts, direction):
+    # Images with their masks, each resized to the height (right) or width (down) of the first.
+    height, width = cuts[0][0].shape[1:3]
+    images, masks = [], []
+    for image, mask in cuts:
+        h, w = image.shape[1:3]
+        image, mask = resize(image, mask, (height, max(1, round(w * height / h))) if direction == "right" else (max(1, round(h * width / w)), width))
+        images.append(image)
+        masks.append(mask)
+    dim = 2 if direction == "right" else 1
+    return torch.cat(images, dim), torch.cat(masks, dim)
+
+
+class StitchImagesMasks(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="GGStitchImagesMasks",
+            display_name="Stitch Images and Masks (gg)",
+            category="krea2/gg",
+            description="Puts images side by side, one under the other or in a grid. An image with a painted mask is cut out first: the masked area on grey, cropped to it.",
+            inputs=[
+                io.Combo.Input("direction", options=["right", "down", "grid"], tooltip="Where each next image goes. Images, or their cut-outs, are resized to the height (right) or width (down) of the first. grid makes rows of equal width: two images a row for up to four, three for up to nine, and so on."),
+                io.Image.Input("image_1"),
+                # web/stitch.js shows the pairs in use and one free pair; web/invert.js shows invert_mask_N as a switch beside mask_N.
+                *(socket for n in range(1, STITCH_PAIRS + 1) for socket in (
+                    *([io.Image.Input(f"image_{n}", optional=True)] if n > 1 else []),
+                    io.Mask.Input(f"mask_{n}", optional=True, tooltip=f"Belongs to image_{n}. Painted, it cuts the image out; empty or not connected, the whole image is used."),
+                    io.Boolean.Input(f"invert_mask_{n}", default=False, optional=True, tooltip=f"Use what is outside mask_{n} instead."))),
+            ],
+            outputs=[io.Image.Output(display_name="image"), io.Mask.Output(display_name="mask", tooltip="The area each image fills in the stitched picture: white for whole images, the cropped mask for cut-outs.")],
+        )
+
+    @classmethod
+    def execute(cls, direction, **sockets) -> io.NodeOutput:
+        cuts = []
+        for n in sorted(int(name.removeprefix("image_")) for name, value in sockets.items() if name.startswith("image_") and value is not None):
+            image = sockets[f"image_{n}"][..., :3]
+            used = torch.ones(image.shape[:3], device=image.device)
+            box = mask_box(image, inverted(sockets.get(f"mask_{n}"), sockets.get(f"invert_mask_{n}")))
+            if box is not None:
+                # As cut_out: the masked area on grey, cropped to it.
+                used, y0, y1, x0, x1 = box
+                used = used.to(image)
+                image = torch.lerp(torch.full_like(image, 0.5), image, used[..., None])[:, y0:y1, x0:x1]
+                used = used[:, y0:y1, x0:x1]
+            cuts.append((image, used))
+        batch = max(image.shape[0] for image, _ in cuts)
+        cuts = [(comfy.utils.repeat_to_batch_size(image, batch), comfy.utils.repeat_to_batch_size(used, batch)) for image, used in cuts]
+        if direction != "grid":
+            image, mask = stitch(cuts, direction)
+        else:
+            columns = math.ceil(math.sqrt(len(cuts)))
+            rows = [stitch(cuts[i:i + columns], "right") for i in range(0, len(cuts), columns)]
+            if len(rows) > 1 and len(cuts) % columns:
+                # A last row with fewer images keeps the scale of a full row at most, with grey to its right.
+                (image, mask), (height, width) = rows[-1], rows[0][0].shape[1:3]
+                scale = min(height / image.shape[1], width / image.shape[2])
+                image, mask = resize(image, mask, (max(1, round(image.shape[1] * scale)), min(width, max(1, round(image.shape[2] * scale)))))
+                rows[-1] = (F.pad(image, (0, 0, 0, width - image.shape[2]), value=0.5), F.pad(mask, (0, width - mask.shape[2])))
+            image, mask = stitch(rows, "down")
+        return io.NodeOutput(image, mask, ui=ui.PreviewImage(image, cls=cls))
+
+
+NODE_CLASS_MAPPINGS = {"Krea2EditPrep": Krea2EditPrep, "Krea2Compose": Krea2Compose, "Krea2CharacterSheet": Krea2CharacterSheet,
+                       "GGStitchImagesMasks": StitchImagesMasks}
 NODE_DISPLAY_NAME_MAPPINGS = {"Krea2EditPrep": "Krea2 Edit Prep (gg)", "Krea2Compose": "Krea2 Compose (gg)",
-                              "Krea2CharacterSheet": "Krea2 Character Sheet (gg)"}
+                              "Krea2CharacterSheet": "Krea2 Character Sheet (gg)", "GGStitchImagesMasks": "Stitch Images and Masks (gg)"}
 # web/docs/<node id>.md is the node help page in the ComfyUI frontend.
 WEB_DIRECTORY = "./web"
