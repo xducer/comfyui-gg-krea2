@@ -445,7 +445,7 @@ class Krea2CharacterSheet:
                                                    "the sheet gets the proportions that fit. head = three close-ups of the head and neck, "
                                                    "which leave out body, outfit and the outfit picture"}),
                 "megapixels": ("FLOAT", {"default": 1.75, "min": 0.25, "max": 4.0, "step": 0.05, "round": 0.01,
-                                         "tooltip": "size of the sheet. Recommended: up to 2, or up to 1.75 for head views. Larger sizes can add extra panels; upscale the result instead"}),
+                                         "tooltip": "size of the sheet. Recommended: up to 1.75. Larger sizes are used as set, but the number of panels gets unreliable; upscale the result instead"}),
                 "multiple": ("INT", {"default": 16, "min": 8, "max": 128, "step": 8,
                                      "tooltip": "width and height are rounded to a multiple of this"}),
                 "rebalance": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 10.0, "step": 0.05,

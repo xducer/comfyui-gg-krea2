@@ -4,8 +4,8 @@ const PICTURE = "$$canvas-image-preview";  // the widget the frontend adds for a
 const PICTURE_HEIGHT = 240;
 const HEAD_VIEWS = "head: front, three-quarter, side";
 const UNUSED_FOR_HEADS = ["body", "outfit"];  // the node leaves these out of a head sheet
-// Above these sizes the model adds panels: tested at 2 (heads) and 3 (full sheets). The node doesn't cap the size, it says so.
-const LARGEST = { heads: 1.75, sheet: 2.95 };
+// Above this size the model starts to add panels (four views: right 12/12 at 1.75, 9/12 at 2, 1/12 at 2.5). The node doesn't cap the size, it says so.
+const LARGEST = 1.75;
 
 app.registerExtension({
     name: "ggkrea2.CharacterSheet",
@@ -46,8 +46,7 @@ app.registerExtension({
             const unused = node.widgets.filter((w) => UNUSED_FOR_HEADS.includes(w.name));
             for (const widget of unused) widget.element.style.opacity = heads ? 0.35 : "";
             rule.textContent = heads ? unused.map((w) => `[data-node-id="${node.id}"] [data-widget-name="${w.name}"]`).join(", ") + " { opacity: 0.35; }" : "";
-            const large = megapixels.value > (heads ? LARGEST.heads : LARGEST.sheet);
-            megapixels.label = large ? "megapixels: above max" : undefined;
+            megapixels.label = megapixels.value > LARGEST ? "megapixels: above max" : undefined;
         };
         for (const widget of [views, megapixels]) {
             const changed = widget.callback;
