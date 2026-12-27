@@ -131,7 +131,8 @@ class Krea2EditPrep:
 
 def mask_box(image, mask):
     # Load Image's MASK is empty when nothing is painted; that means the whole image.
-    if mask is None:
+    # So does an empty mask with its invert switch on: every value 1.
+    if mask is None or bool((mask == 1).all()):
         return None
     # A batch of images with a mask each shares one box, the one that holds every mask: the crops must be one size.
     mask = mask.reshape(-1, mask.shape[-2], mask.shape[-1])
@@ -140,8 +141,7 @@ def mask_box(image, mask):
     if mask.shape[-2:] != image.shape[1:3]:
         mask = F.interpolate(mask[None], size=image.shape[1:3], mode="bilinear")[0]
     ys, xs = torch.nonzero(mask.amax(0) > 0.5, as_tuple=True)
-    # All of it painted is the whole image too: an empty mask with its invert switch on.
-    if ys.numel() in (0, mask.shape[-2] * mask.shape[-1]):
+    if ys.numel() == 0:
         return None
     return mask, int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
 
@@ -151,8 +151,8 @@ def inverted(mask, invert):
 
 
 def painted(mask):
-    # Not when it covers everything: that is an empty mask with its invert switch on.
-    return mask is not None and bool(mask.any()) and not bool((mask > 0.5).all())
+    # Not when every value is 1: that is an empty mask with its invert switch on.
+    return mask is not None and bool(mask.any()) and not bool((mask == 1).all())
 
 
 def cut_out(image, mask):
