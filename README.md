@@ -20,7 +20,7 @@ Three nodes for Krea 2 in ComfyUI that take reference images and a prompt and ha
 | edit one picture (remove, recolour, restyle, change an outfit) | [Krea2 Edit Prep](docs/edit-prep.md) |
 | put a person into a scene and keep the scene's layout | [Krea2 Edit Prep](docs/edit-prep.md), or [Krea2 Compose](docs/compose.md) |
 | make a character sheet from one photo, for example as a reference for video | [Krea2 Character Sheet](#krea2-character-sheet) |
-| join several pictures, or the masked parts of them, into one picture | Stitch Images and Masks |
+| join several pictures, or the masked parts of them, into one picture | [Stitch Images and Masks](#stitch-images-and-masks) |
 
 ## Krea2 Compose
 
@@ -44,21 +44,35 @@ Takes zero, one or two images: no image is text-to-image, one is a single-image 
 
 ## Krea2 Character Sheet
 
-![A ComfyUI workflow around Krea2 Character Sheet: one Load Image node holds a portrait of a grey-haired man with his head painted as the mask, a second one a flat lay of a navy jacket, a cream cable-knit sweater, rust corduroy trousers and brown shoes. The node shows the head cut out on grey. Its fields say person; slim build; an empty outfit; and red text "GG Krea2" on his back. The result is one picture with four panels of the man in those clothes on grey: a portrait and full-body front, side and back views, with the red text on the back of the jacket.](assets/readme/character-sheet.png)
+![A ComfyUI workflow around Krea2 Character Sheet, with its model, LoRA, text encoder and VAE loaders on the left: one Load Image node holds a portrait of a grey-haired man with his head painted as the mask, a second one a flat lay of a navy jacket, a cream cable-knit sweater, rust corduroy trousers and brown shoes. On the node, a small switch reading invert sits beside the mask socket, switched off, and the node shows the head cut out on grey. Its fields say person; slim build; an empty outfit; and red text "GG Krea2" on his back, at 1.75 megapixels. The result is one picture with four panels of the man in those clothes on grey: a portrait and full-body front, side and back views, with the red text on the back of the jacket.](assets/readme/character-sheet.png)
 
-*One photo, one outfit picture, four views. Only the head is painted in the mask, so the clothes come from the outfit picture.*
+*One photo, one outfit picture, four views. Only the head is painted in the mask, so the clothes come from the outfit picture. The switch beside `mask` inverts it: paint what to leave out instead.*
 
-![A Krea2 Character Sheet workflow with another subject: a Load Image node holds a portrait of a woman with heavy black eye make-up; a second one has the area around her eyes painted, and an Invert Mask node turns that into a mask of everything else. A Stitch Images node joins two outfit photos, a red and green Christmas outfit with a hooded cape and red platform boots, into one outfit picture. The node shows the face with the eye area hidden in grey. Its fields say person, brown skin; slim/skinny build; a hooded Christmas outfit with red and brown bow knots, thick white faux fur trim and a knitted crop top; and silvery glitter eyeshadow, excessive eyeliner, red nail polish. With views set to portrait, front, side at 2.80 megapixels, the sheet has three panels: a close-up and full-body front and side views of her in that outfit, with silver eyeshadow.](assets/readme/character-sheet-3-views.png)
+![A Krea2 Character Sheet workflow with another subject: a Load Image node holds a head sheet, three close-ups of a woman with red and gold eye make-up and a holly leaf at one eye. A Stitch Images and Masks node joins two photos, a red and green Christmas outfit with a fur-trimmed cape and red platform shoes with white socks, into one outfit picture, which the node shows as the part it used. Its fields say person, blue eyes; slim/skinny build, casual relaxed pose; a hooded Christmas outfit with red and brown bow knots and thick white faux fur trim; and a description of the eye make-up. With views set to portrait, front, side, the size field reads megapixels: above max at 2.80. The sheet has three panels: a close-up with the same eye make-up, and full-body front and side views of her in that outfit.](assets/readme/character-sheet-3-views.png)
 
-*Three views, portrait, front and side, at 2.8 MP. The area around her eyes is painted and the mask inverted, so it is left out and the silver eyeshadow comes from `details`; the outfit picture is two photos stitched together.*
+*Three views from a head sheet, with two outfit photos stitched into one outfit picture. This one is made at 2.8 MP and came out right, but 1.75 is the most reliable maximum: above it the sheet may get additional panels and the same angle twice, which is why the field reads* megapixels: above max.
 
 Takes one photo and makes a sheet, 1792 × 1024 by default: a portrait and full-body front, side and back views on plain grey. `views` can leave out the side or the back, which makes the figures larger. The layout is built in; you describe the `body`, the `outfit` and any `details` the photo doesn't show. The body follows your text, not the build the photo suggests. If the photo shows more than the character, paint a mask over the part to use; paint only the head to change the clothes. To dress the character in clothes from a picture, connect it to `outfit_image`; if someone wears them, mask the clothes in `outfit_mask`.
 
 Use a photo with a calm expression and lips closed, and describe the outfit down to the shoes: what is neither shown nor described is invented. The node's help panel has a line on each field.
 
-For a sheet of the head alone, set `views` to *head: front, three-quarter, side*: three close-ups of the head and neck, from the front, turned halfway and in profile. `body`, `outfit` and the outfit picture are left out for it, so their boxes are dimmed; `details` still counts, and is best kept to what is on the head.
+Keep `megapixels` at 1.75 or below. You can set it higher and the size is used as set, but the panels get unreliable: extra panels and duplicate views turn up more often the higher you go. For a larger sheet, upscale the finished one.
+
+![A Krea2 Character Sheet workflow set to head views: a Load Image node holds a portrait of a woman with heavy black eye make-up, and a second one has the area around her eyes painted; the mask is inverted, so the node shows her face with the eye area hidden in grey. The body and outfit boxes are dimmed, and a stitched outfit picture is connected but not used. The details box describes hair tied in a bun and festive red and gold eye make-up. At 1.75 megapixels the result is three close-ups of her head and neck on grey, from the front, turned halfway and in profile, with red and gold eye make-up and a holly leaf at one eye.](assets/readme/character-sheet-head.png)
+
+*A head sheet. `body`, `outfit` and the two outfit inputs are ignored for it, even when filled in and connected; the new eye make-up comes from `details`.*
+
+For a sheet of the head alone, set `views` to *head: front, three-quarter, side*: three close-ups of the head and neck, from the front, turned halfway and in profile. `body` and `outfit` are ignored for it, so their boxes are dimmed, and so are `outfit_image` and `outfit_mask`; `details` still counts, and is best kept to what is on the head.
 
 [example workflow](example_workflows/Krea2%20Character%20Sheet.json)
+
+## Stitch Images and Masks
+
+![Three Load Image nodes feed a Stitch Images and Masks node: a photo of a Christmas outfit with the model's braids painted out, a photo of red platform shoes with white socks painted in, and a photo of patterned leggings without a mask. The first two masks have their switches set to inverted. With direction set to grid, the node shows the stitched picture: the outfit and the shoes in the top row, the leggings below with grey beside them. A Preview Mask node shows the stitched mask: white where a picture is used, black for the braids, around the shoes and for the empty cell.](assets/readme/stitch.png)
+
+*Three pictures stitched as a grid. The first two are cut out with their masks; the third has no mask painted and goes in whole.*
+
+Joins two or more pictures into one, to the right, downwards or in a grid, so several pictures can go to one image input, such as `outfit_image` above. Each image has its own mask: an image with a painted mask is cut out first, and one without is used whole. A switch beside each connected mask inverts it. More sockets appear as you connect them. The node outputs the stitched picture and a matching mask, and shows the picture when it has run. Its help panel has a line on each input.
 
 ## Install
 
