@@ -2,7 +2,7 @@ import { app } from "../../scripts/app.js";
 
 // Stitch Images and Masks: the node declares many image + mask pairs; only the pairs in use and one free pair are shown.
 // 0 for the inputs that belong to the widgets.
-const number = (input) => Number(/^(?:image|mask)_(\d+)$/.exec(input.name)?.[1] ?? 0);
+const number = (input) => Number(input.name.match(/^(?:image|mask)_(\d+)$/)?.[1] ?? 0);
 
 app.registerExtension({
     name: "gg.krea2.stitch",

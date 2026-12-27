@@ -140,13 +140,19 @@ def mask_box(image, mask):
     if mask.shape[-2:] != image.shape[1:3]:
         mask = F.interpolate(mask[None], size=image.shape[1:3], mode="bilinear")[0]
     ys, xs = torch.nonzero(mask.amax(0) > 0.5, as_tuple=True)
-    if ys.numel() == 0:
+    # All of it painted is the whole image too: an empty mask with its invert switch on.
+    if ys.numel() in (0, mask.shape[-2] * mask.shape[-1]):
         return None
     return mask, int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
 
 
 def inverted(mask, invert):
     return 1.0 - mask if mask is not None and invert else mask
+
+
+def painted(mask):
+    # Not when it covers everything: that is an empty mask with its invert switch on.
+    return mask is not None and bool(mask.any()) and not bool((mask > 0.5).all())
 
 
 def cut_out(image, mask):
@@ -177,7 +183,7 @@ def identity_crop(image, mask):
 def keep_mask(image, mask, keep, sam_checkpoint, sam):
     # A painted mask wins; otherwise SAM 3 finds what the text names. sam holds the loaded checkpoint
     # for the rest of this run of the node.
-    if (mask is not None and mask.any()) or not keep.strip():
+    if painted(mask) or not keep.strip():
         return mask
     if not sam:
         path = folder_paths.get_full_path("checkpoints", sam_checkpoint)
@@ -315,7 +321,7 @@ class Krea2Compose:
             scene = crop_to_shape(scene, *latent["samples"].shape[-2:])
         used, sam = [torch.zeros(1, 64, 64)] * 5, []
         identity_mask = inverted(identity_mask, references.get("invert_identity_mask"))
-        if identity is not None and identity_mask is not None and identity_mask.any():
+        if identity is not None and painted(identity_mask):
             # A painted mask is used as painted, as on a reference; a keep word only finds the head to keep head and shoulders around.
             identity, used[0] = cut_out(identity, identity_mask)
         elif identity is not None:
