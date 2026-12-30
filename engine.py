@@ -376,23 +376,44 @@ def _prep(image, grounding_px):
     return samples.movedim(1, -1)[:, :, :, :3]
 
 
+def _grounding_grid(image, grounding_px):
+    # Rows and columns of an image's tokens; follows comfy.text_encoders.qwen_vl.process_qwen2vl_images (patch 16, merge 2).
+    h, w = _grounding_size(image.shape[1], image.shape[2], grounding_px)
+    h_bar, w_bar = round(h / 32) * 32, round(w / 32) * 32
+    if h_bar * w_bar > 12845056:
+        beta = math.sqrt(h * w / 12845056)
+        h_bar, w_bar = max(32, math.floor(h / beta / 32) * 32), max(32, math.floor(w / beta / 32) * 32)
+    elif h_bar * w_bar < 3136:
+        beta = math.sqrt(3136 / (h * w))
+        h_bar, w_bar = math.ceil(h * beta / 32) * 32, math.ceil(w * beta / 32) * 32
+    return h_bar // 32, w_bar // 32
+
+
 def grounding_spans(images, grounding_px):
     """(start, end) of each image's tokens in grounded_encode's conditioning, which starts at the first
-    <|vision_start|>. Token counts follow comfy.text_encoders.qwen_vl.process_qwen2vl_images (patch 16, merge 2)."""
+    <|vision_start|>."""
     spans, pos = [], 0
     for image in images:
-        h, w = _grounding_size(image.shape[1], image.shape[2], grounding_px)
-        h_bar, w_bar = round(h / 32) * 32, round(w / 32) * 32
-        if h_bar * w_bar > 12845056:
-            beta = math.sqrt(h * w / 12845056)
-            h_bar, w_bar = max(32, math.floor(h / beta / 32) * 32), max(32, math.floor(w / beta / 32) * 32)
-        elif h_bar * w_bar < 3136:
-            beta = math.sqrt(3136 / (h * w))
-            h_bar, w_bar = math.ceil(h * beta / 32) * 32, math.ceil(w * beta / 32) * 32
-        n = (h_bar // 32) * (w_bar // 32)
-        spans.append((pos + 1, pos + 1 + n))
-        pos += n + 2
+        rows, columns = _grounding_grid(image, grounding_px)
+        spans.append((pos + 1, pos + 1 + rows * columns))
+        pos += rows * columns + 2
     return spans
+
+
+def drop_masked(conditioning, images, kept, grounding_px):
+    """Removes the tokens of the cells a mask leaves little of. The model copies a fill it is shown, as a grey shape
+    or a grey face, so it is not shown the fill. kept: per image the mask of what is kept, of the image's size, or
+    None for all of it."""
+    if all(mask is None for mask in kept):
+        return conditioning
+    tokens = torch.ones(conditioning[0][0].shape[1], dtype=torch.bool)
+    for image, mask, (start, end) in zip(images, kept, grounding_spans(images, grounding_px)):
+        if mask is not None:
+            # The text encoder reads the first image of a batch only.
+            cells = F.adaptive_avg_pool2d(mask[None, :1].float(), _grounding_grid(image, grounding_px)).flatten()
+            # Half of the fullest cell, not of a whole one: a thin strap fills no cell by half and would lose every token.
+            tokens[start:end] = (cells > cells.max() / 2).cpu()
+    return [[cond[:, tokens.to(cond.device)], extras] for cond, extras in conditioning]
 
 
 def grounded_encode(clip, prompt, images, grounding_px):

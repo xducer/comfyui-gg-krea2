@@ -157,13 +157,13 @@ def painted(mask):
 
 def cut_out(image, mask):
     # The masked area on grey, cropped to it: the text encoder sees the jacket, not who wears it.
-    # Returns the image and the area of the original it uses, as a mask.
+    # Returns the image, the area of the original it uses as a mask, and that mask cropped as the image is (None = all of it).
     box = mask_box(image, mask)
     if box is None:
-        return image, torch.ones(image.shape[:3])
+        return image, torch.ones(image.shape[:3]), None
     mask, y0, y1, x0, x1 = box
     cut = torch.lerp(torch.full_like(image[..., :3], 0.5), image[..., :3], mask.to(image)[..., None])
-    return cut[:, y0:y1, x0:x1], mask
+    return cut[:, y0:y1, x0:x1], mask, mask[:, y0:y1, x0:x1]
 
 
 def identity_crop(image, mask):
@@ -323,16 +323,18 @@ class Krea2Compose:
         identity_mask = inverted(identity_mask, references.get("invert_identity_mask"))
         if identity is not None and painted(identity_mask):
             # A painted mask is used as painted, as on a reference; a keep word only finds the head to keep head and shoulders around.
-            identity, used[0] = cut_out(identity, identity_mask)
+            identity, used[0], _ = cut_out(identity, identity_mask)
         elif identity is not None:
             identity, used[0] = identity_crop(identity, keep_mask(identity, None, identity_keep, sam_checkpoint, sam))
         grounded = [image for image in (scene, identity) if image is not None]
         strengths = [1.0] * len(grounded)
+        kept = [None] * len(grounded)
         for i in range(1, 5):
             reference, strength = references.get(f"reference_{i}"), references.get(f"reference_{i}_strength", 1.0)
             if reference is not None and strength > 0:
-                reference, used[i] = cut_out(reference, keep_mask(reference, inverted(references.get(f"reference_{i}_mask"), references.get(f"invert_reference_{i}_mask")),
-                                                                  references.get(f"reference_{i}_keep", ""), sam_checkpoint, sam))
+                reference, used[i], cells = cut_out(reference, keep_mask(reference, inverted(references.get(f"reference_{i}_mask"), references.get(f"invert_reference_{i}_mask")),
+                                                                         references.get(f"reference_{i}_keep", ""), sam_checkpoint, sam))
+                kept.append(cells)
                 grounded.append(reference)
                 strengths.append(strength)
         spans = [(start, end, strength) for (start, end), strength in zip(engine.grounding_spans(grounded, grounding_px), strengths)
@@ -342,6 +344,7 @@ class Krea2Compose:
         # An empty prompt on the same images, the edit LoRAs' trained unconditional. A zeroed negative burns the
         # picture at CFG above 1; at CFG 1 the sampler never evaluates the negative.
         negative = scale_spans(engine.grounded_encode(clip, "", grounded, grounding_px), spans)
+        positive, negative = engine.drop_masked(positive, grounded, kept, grounding_px), engine.drop_masked(negative, grounded, kept, grounding_px)
         if rebalance:
             positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
 
@@ -478,13 +481,16 @@ class Krea2CharacterSheet:
         mask, outfit_mask = inverted(mask, invert_mask), inverted(outfit_mask, invert_outfit_mask)
         latent = nodes.EmptyLatentImage().generate(*sheet_size(views, megapixels, multiple))[0]
         photo, image = image, cut_out(image, mask)[0]
-        grounded = [image]
+        grounded, kept = [image], [None]
         if views == HEAD_VIEWS:
             outfit_image = None
         if outfit_image is not None:
-            grounded.append(cut_out(outfit_image, outfit_mask)[0])
+            outfit_cut, _, cells = cut_out(outfit_image, outfit_mask)
+            grounded.append(outfit_cut)
+            kept.append(cells)
         positive = engine.grounded_encode(clip, sheet_prompt(views, character, body, outfit, details, outfit_image is not None), grounded, 1024)
         negative = engine.grounded_encode(clip, "", grounded, 1024)
+        positive, negative = engine.drop_masked(positive, grounded, kept, 1024), engine.drop_masked(negative, grounded, kept, 1024)
         if rebalance:
             positive, negative = rebalance_conditioning(positive, rebalance), rebalance_conditioning(negative, rebalance)
         # Aligned: a photo beside the sheet acts as one more panel, pushes the back view off the edge and bleeds in there.
