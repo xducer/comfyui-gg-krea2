@@ -24,7 +24,7 @@ Nodes for Krea 2 in ComfyUI. Three of them take reference images and a prompt an
 
 ## Krea2 Compose
 
-![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with braided pigtails, a grey-haired man, a dog with a red scarf, a white fluffy sofa in an ice landscape, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, sofa, man, and pajamas, t-shirt. Three Preview Mask nodes show the dog, the sofa and the clothes cut out in white. The result shows the woman, wearing the t-shirt and pajamas, and the man on the white sofa in the penthouse, with the dog in front of them.](assets/readme/compose.png)
+![A ComfyUI workflow around Krea2 Compose: six Load Image nodes (a woman with a ponytail, a grey-haired man, a dog with a red scarf, a close-up of cream sheepskin, a penthouse room at night and a model in a white t-shirt and red patterned pajamas) feed the scene, identity and four reference rows, with the keep fields set to face, dog, man, and pajamas, t-shirt; the sheepskin has no keep word and a strength of 1.30. Three Preview Mask nodes show the dog cut out in white, the sheepskin all white and the clothes cut out in white. The result shows the woman, with braided hair and a tiara, in the t-shirt and pajamas with a glass of red wine, and the man in a beige jacket on a fluffy cream sofa in the penthouse, with the dog between them.](assets/readme/compose.png)
 
 *Six images, one picture: the room as the scene, the woman as the identity, and the dog, sofa, man and outfit as references, each cut down to the part named in its keep field.*
 
@@ -119,6 +119,10 @@ The pack comes with a ready workflow for each of the three Krea2 nodes; Stitch I
 Each has a note listing the models it uses, where they go and where to download them. ComfyUI does not load a workflow's pictures by itself, so the Load Image nodes start out empty. The images the examples use are in `custom_nodes/comfyui-gg-krea2/example_workflows/input/`: copy them to `ComfyUI/input/` and press R, or pick your own in the Load Image nodes.
 
 ## What's new
+
+**0.7.1**
+
+- Fixed: grey patches in the result. With a mask on a reference picture in Krea2 Compose or on the outfit picture in Krea2 Character Sheet, the model sometimes painted the hidden part into the picture as a grey silhouette or a blank grey face, most often when the mask removed something from the middle, such as a painted face with the invert switch on. The hidden part is no longer passed on to the model. With such a mask, the same seed now gives a different picture.
 
 **0.7.0**
 
