@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.1 (unreleased)
+## 0.7.1 (2026-12-30)
 
 - Krea2 Compose and Krea2 Character Sheet: the part of a reference or outfit picture that its mask leaves out is no longer passed on to the model. Before, the model was shown that part as flat grey and sometimes painted it into the result: a grey silhouette beside the person or a blank grey face, most often when the mask removed something from the middle of the picture, such as a painted face with the invert switch on. In tests this happened in 7 of 36 pictures before and in none after. The masks and the node's previews are unchanged; with a mask on a reference or outfit picture the same seed now gives a different picture. The identity picture, the photo of Character Sheet and Krea2 Edit Prep are unchanged.
 
