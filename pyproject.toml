@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-gg-krea2"
 version = "0.7.1"
-description = "Krea 2 image editing, composing and character sheets for ComfyUI. Edit a picture, combine a scene, a person and references, make a character sheet from one photo, or stitch images and their masked parts into one. Requires the Krea 2 edit LoRAs."
+description = "Krea 2 image editing, composing and character sheets for ComfyUI. Edit a picture, combine a scene, a person and references, make a character sheet from one photo, or stitch images and their masked parts into one. Requires the Krea 2 edit LoRAs. New in 0.7.1: fixes grey patches and blank grey faces in results when a reference or outfit picture has a mask."
 readme = "README.md"
 license = { file = "LICENSE" }
 dependencies = []
