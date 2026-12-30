@@ -68,6 +68,8 @@ The edit LoRAs aren't needed without images, and they change the look. The V2 pa
 
 **A mask limits that image's boost to the painted area.** Outside it the image keeps the neutral weight. It is not an inpainting mask: the prompt can still change anything anywhere.
 
+> **Masks work differently here than in the other nodes.** In Krea2 Compose, Krea2 Character Sheet and Stitch Images and Masks a mask picks the part of a picture to use, and the rest is hidden. Here nothing is hidden: the model sees the whole picture, and the mask only says where its boost applies. To use only a part of a picture, cut it out first with Stitch Images and Masks, or use Krea2 Compose.
+
 - Paint it in the mask editor of the picture's Load Image node (right-click → Open in MaskEditor) and connect that node's `MASK`.
 - The boost must differ from 1.0, or the mask has no effect.
 - Only the mask of the last image whose pixels are used applies: with both images on their defaults that is `image_b_mask`, so the scene can't be masked; with one image, that image's own mask.

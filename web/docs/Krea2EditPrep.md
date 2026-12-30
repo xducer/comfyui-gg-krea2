@@ -18,7 +18,7 @@ Turns zero, one or two images into `model`, `positive` and `negative` for a KSam
 ## Controls
 
 - **boost**: 1.0 neutral, above 1 copies that image more closely, below 1 more loosely, 0 leaves it out.
-- **mask**: limits the boost to the painted area; not an inpainting mask. Only the mask of the last image whose pixels are used applies (with defaults and two images: `image_b_mask`).
+- **mask**: limits the boost to the painted area; not an inpainting mask. **Unlike in the other gg nodes, it hides nothing:** the model sees the whole picture. Only the mask of the last image whose pixels are used applies (with defaults and two images: `image_b_mask`).
 - **invert**: a small switch beside each connected mask socket. Click it and it reads *inverted*: the boost applies outside the painted area instead.
 - **position**: `aligned` keeps the image's layout (scenes); `beside` keeps a likeness but restages it (people); `bag of features` is experimental and tends to paste face photos in.
 - **use**: *grounding* lets the text encoder read the image (objects, outfits, scenes; layout free, faster); *pixels* puts the image itself in the model (faces; the layout when aligned). *Pixels only* works best with the V2 LoRAs; with V1.2 it is usually weaker. "First/second image" in the prompt count only grounded images. A boost of 0 leaves an image out of both.

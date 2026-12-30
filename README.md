@@ -40,6 +40,8 @@ Each image gets a row: a `scene` whose layout is kept, an `identity` whose liken
 
 Takes zero, one or two images: no image is text-to-image, one is a single-image edit, two put the subject of the second image into the scene of the first. Boosts, positions and masks set how closely each image is followed.
 
+> **Masks work differently here than in the other nodes.** In Krea2 Compose, Krea2 Character Sheet and Stitch Images and Masks a mask picks the part of a picture to use, and the rest is hidden. In Krea2 Edit Prep nothing is hidden: the model sees the whole picture, and the mask only says where that picture's boost applies.
+
 [Krea2 Edit Prep guide](docs/edit-prep.md) · [example workflow](example_workflows/Krea2%20Edit%20Prep.json)
 
 ## Krea2 Character Sheet
